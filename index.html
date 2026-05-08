@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LEAN — ダイエットトラッカー</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#E05A30">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LEAN">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="msapplication-TileColor" content="#E05A30">
+<meta name="msapplication-TileImage" content="icon-192.png">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F3EE;--card:#FFFFFF;--inp:#F0ECE4;--tx:#1B1918;--tx2:#5C5652;--tx3:#9B938C;--tx4:#C4BBB3;--ac:#E05A30;--ac2:#C94A24;--acL:#FFF0EB;--gn:#1FA568;--gnL:#E6F7EF;--bl:#3B7DD8;--blL:#EBF2FC;--yl:#D4960A;--ylL:#FFF8E5;--rd:#D94444;--rdL:#FDECEC;--pu:#7B5FDB;--puL:#F0EDFC;--bd:#E6E0D6;--bdL:#F0ECE4;--sh:0 2px 12px rgba(27,25,24,.06);--shL:0 8px 32px rgba(27,25,24,.1);--r:14px;--rL:20px;--navH:68px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--navH)+env(safe-area-inset-bottom,0px)+16px);overflow-x:hidden;}
+input,select,button,textarea{font-family:inherit;}
+
+.ov{position:fixed;inset:0;background:rgba(27,25,24,.55);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:2000;animation:fi .35s ease;}
+.ov.hidden{display:none;}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes su{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal{background:var(--card);border-radius:28px;padding:40px 32px;max-width:440px;width:92%;box-shadow:var(--shL);animation:su .45s ease .1s both;max-height:90dvh;overflow-y:auto;}
+.modal h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;}
+.modal .sub{color:var(--tx2);margin:6px 0 24px;font-size:15px;line-height:1.5;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;}
+.fg input,.fg select{width:100%;padding:12px 13px;border:2px solid var(--bd);border-radius:10px;font-size:15px;background:var(--inp);outline:none;transition:.25s;}
+.fg input:focus,.fg select:focus{border-color:var(--ac);background:var(--acL);}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btnP{width:100%;padding:14px;background:var(--ac);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:.25s;margin-top:4px;}
+.btnP:hover{background:var(--ac2);}
+
+.tnav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--navH)+env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bdL);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;z-index:1000;box-shadow:0 -2px 16px rgba(27,25,24,.05);}
+.tb{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 14px;border-radius:12px;cursor:pointer;transition:.2s;color:var(--tx3);font-size:10px;font-weight:500;position:relative;}
+.tb .ti{font-size:22px;line-height:1;transition:.25s;}
+.tb.on{color:var(--ac);}
+.tb.on .ti{transform:scale(1.12);}
+.tb.on::after{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:18px;height:3px;background:var(--ac);border-radius:2px;}
+
+.pg{display:none;max-width:520px;margin:0 auto;padding:14px 16px;animation:pi .3s ease;}
+.pg.on{display:block;}
+@keyframes pi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.pt{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;}
+.pd{font-size:13px;color:var(--tx3);font-weight:500;}
+
+.cd{background:var(--card);border-radius:var(--rL);padding:20px;box-shadow:var(--sh);margin-bottom:12px;}
+.cds{padding:16px;}
+.ch{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.ci{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ct{font-size:12px;font-weight:600;color:var(--tx2);letter-spacing:.3px;}
+.cv{font-size:32px;font-weight:700;line-height:1;}
+.cv small{font-size:14px;font-weight:400;color:var(--tx3);}
+
+.hero{background:linear-gradient(145deg,#E05A30 0%,#C94A24 50%,#A83B1C 100%);border-radius:22px;padding:24px 20px 20px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;top:-50%;right:-10%;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.15),transparent 65%);border-radius:50%;}
+.hr{display:flex;justify-content:space-between;align-items:flex-start;position:relative;}
+.hl{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;opacity:.5;margin-bottom:3px;font-weight:500;}
+.hb{font-family:'Playfair Display',serif;font-size:52px;font-weight:800;line-height:1;}
+.hb small{font-size:20px;opacity:.4;margin-left:2px;}
+.hrt{text-align:right;}
+.hgv{font-size:26px;font-weight:700;color:var(--ac);}
+.hgv small{font-size:13px;opacity:.6;}
+.ptr{height:5px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:20px;overflow:hidden;}
+.pf{height:100%;background:linear-gradient(90deg,var(--ac),var(--yl));border-radius:3px;transition:width .6s ease;}
+.pl{display:flex;justify-content:space-between;margin-top:5px;font-size:11px;opacity:.4;}
+
+.wq{display:flex;gap:8px;margin-bottom:12px;}
+.wq input{flex:1;padding:13px;border:2px solid var(--bd);border-radius:12px;font-size:15px;background:var(--card);outline:none;transition:.25s;}
+.wq input:focus{border-color:var(--ac);}
+.wq button{padding:13px 20px;background:var(--ac);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;}
+
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.rw{position:relative;width:110px;height:110px;margin:0 auto 8px;}
+.rw canvas{width:110px!important;height:110px!important;}
+.rc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.rc .rv{font-size:20px;font-weight:700;display:block;line-height:1;}
+.rc .rl{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;}
+.pb{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+
+.bmit{height:6px;background:linear-gradient(90deg,var(--bl) 0%,var(--gn) 33%,var(--yl) 66%,var(--rd) 100%);border-radius:3px;position:relative;margin-top:12px;}
+.bmid{width:13px;height:13px;background:#fff;border:3px solid var(--tx);border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .5s ease;}
+.bmir{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--tx4);}
+
+.chb{height:180px;position:relative;}
+.pts{display:flex;gap:3px;}
+.ptb{padding:4px 11px;border:none;border-radius:7px;background:transparent;font-size:11px;font-weight:500;color:var(--tx3);cursor:pointer;transition:.2s;}
+.ptb.on{background:var(--acL);color:var(--ac);font-weight:600;}
+
+.dn{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:16px;padding:8px 0;}
+.dn button{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--bd);background:var(--card);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;color:var(--tx2);}
+.dn button:hover{border-color:var(--ac);color:var(--ac);}
+.dn .dd{font-size:14px;font-weight:600;min-width:130px;text-align:center;}
+.dn .dt{font-size:11px;padding:5px 11px;border-radius:7px;border:none;background:var(--acL);color:var(--ac);font-weight:600;cursor:pointer;width:auto;height:auto;}
+
+.st{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto;padding-bottom:3px;}
+.stb{padding:7px 14px;border-radius:9px;border:1.5px solid var(--bd);background:var(--card);font-size:12px;font-weight:500;cursor:pointer;transition:.2s;white-space:nowrap;color:var(--tx2);}
+.stb.on{background:var(--ac);color:#fff;border-color:var(--ac);}
+
+.sb{display:flex;gap:6px;margin-bottom:12px;}
+.sbi{flex:1;text-align:center;padding:10px 6px;background:var(--card);border-radius:11px;box-shadow:0 1px 3px rgba(27,25,24,.04);}
+.sbi .sv{font-size:18px;font-weight:700;line-height:1.1;}
+.sbi .sl{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.3px;margin-top:2px;}
+
+.meal-section{margin-bottom:14px;}
+.meal-header{display:flex;align-items:center;gap:8px;padding:8px 0 6px;font-size:13px;font-weight:600;color:var(--tx2);}
+.meal-header .mh-cal{margin-left:auto;font-size:12px;color:var(--ac);font-weight:700;}
+
+.li{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdL);}
+.li:last-child{border-bottom:none;}
+.ll{display:flex;align-items:center;gap:9px;}
+.le{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.ln{font-weight:500;font-size:13px;}
+.ld{font-size:10px;color:var(--tx3);}
+.lr{display:flex;align-items:center;gap:5px;}
+.lk{font-weight:700;font-size:13px;}
+.lk.in{color:var(--ac);}
+.lk.out{color:var(--gn);}
+.db{background:none;border:none;color:var(--tx4);cursor:pointer;font-size:13px;padding:3px 5px;border-radius:5px;transition:.2s;}
+.db:hover{background:var(--rdL);color:var(--rd);}
+
+.ar{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.ar input,.ar select{padding:10px 11px;border:2px solid var(--bd);border-radius:9px;font-size:13px;outline:none;background:var(--inp);transition:.2s;}
+.ar input:focus{border-color:var(--ac);}
+.ar .an{flex:2;min-width:80px;}
+.ar .anum{width:65px;}
+.ba{padding:10px 16px;border:none;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;color:#fff;white-space:nowrap;}
+
+.gs{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--inp);border-radius:9px;margin-bottom:5px;font-size:12px;}
+.gs .gn{width:22px;height:22px;border-radius:6px;background:var(--puL);color:var(--pu);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;}
+.gs .gi{flex:1;font-weight:500;}
+.gs .gw{color:var(--tx3);}
+.gar{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.gar input,.gar select{padding:9px;border:2px solid var(--bd);border-radius:9px;font-size:12px;outline:none;background:var(--inp);transition:.2s;}
+.gar input:focus{border-color:var(--pu);}
+.gar .gan{flex:2;min-width:70px;}
+.gar .ganum{width:50px;}
+
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.pi{padding:12px 6px;border:1.5px solid var(--bd);border-radius:11px;background:var(--card);text-align:center;cursor:pointer;transition:.2s;}
+.pi:hover{border-color:var(--ac);background:var(--acL);}
+.pi .pe{font-size:22px;display:block;margin-bottom:3px;}
+.pi .pn{font-weight:500;font-size:11px;display:block;}
+.pi .pk{font-size:10px;color:var(--tx3);display:block;margin-top:1px;}
+
+.cal{margin-bottom:12px;}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-head .cal-title{font-size:15px;font-weight:600;}
+.cal-head button{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--bd);background:var(--card);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx2);transition:.2s;}
+.cal-head button:hover{border-color:var(--ac);color:var(--ac);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;}
+.cal-dow{font-size:10px;color:var(--tx3);font-weight:600;padding:4px 0;}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:12px;font-weight:500;color:var(--tx2);cursor:pointer;transition:.15s;position:relative;}
+.cal-day:hover{background:var(--inp);}
+.cal-day.today{background:var(--ac);color:#fff;font-weight:700;border-radius:10px;}
+.cal-day.selected{background:var(--acL);color:var(--ac);font-weight:600;border-radius:10px;}
+/* ---- card borders ---- */
+.cd{border:1.5px solid var(--bd);}
+.dash-card .cd{border:1.5px solid var(--bd);box-shadow:var(--sh);}
+
+/* ---- fix ring overflow ---- */
+.rw{width:110px;height:110px;overflow:hidden;flex-shrink:0;}
+.rw canvas{width:110px!important;height:110px!important;display:block;}
+
+/* ---- home date indicator ---- */
+.home-date-bar{display:none;padding:7px 14px;background:var(--acL);border:1px solid rgba(224,90,48,.2);border-radius:10px;font-size:12px;font-weight:600;color:var(--ac);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.home-date-bar.hidden{display:none!important;}
+.home-date-bar button{background:none;border:none;color:var(--ac);font-size:11px;font-weight:600;cursor:pointer;padding:2px 6px;border-radius:5px;background:rgba(224,90,48,.12);}
+
+/* ---- gym exercise selector ---- */
+.gym-parts{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;-webkit-overflow-scrolling:touch;}
+.gym-part-btn{padding:6px 12px;border-radius:9px;border:1.5px solid var(--bd);background:var(--card);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--tx2);transition:.15s;flex-shrink:0;}
+.gym-part-btn.on{background:var(--pu);color:#fff;border-color:var(--pu);}
+.gym-exercises{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:10px;}
+.gym-ex-btn{padding:8px 10px;border-radius:8px;border:1.5px solid var(--bd);background:var(--card);font-size:11px;font-weight:500;cursor:pointer;color:var(--tx2);transition:.15s;text-align:left;line-height:1.3;}
+.gym-ex-btn.on{background:var(--puL);color:var(--pu);border-color:var(--pu);font-weight:600;}
+.gym-inputs{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+.gym-cal-preview{padding:8px 12px;background:var(--puL);border-radius:8px;font-size:12px;color:var(--pu);font-weight:600;margin-bottom:8px;}
+
+/* ---- plan month: improved ---- */
+.plan-month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;width:100%;}
+.plan-month-card{border-radius:12px;padding:12px 10px;cursor:pointer;transition:.2s;border:2px solid transparent;position:relative;overflow:hidden;min-height:100px;}
+.plan-month-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);pointer-events:none;}
+.plan-month-card.on{border-color:rgba(255,255,255,.5);box-shadow:0 4px 16px rgba(0,0,0,.15);}
+.plan-month-card .pmc-month{font-size:20px;font-weight:800;color:#fff;line-height:1;}
+.plan-month-card .pmc-range{font-size:8px;color:rgba(255,255,255,.7);margin-top:2px;}
+.plan-month-card .pmc-goal{font-size:10px;font-weight:700;color:#fff;margin-top:5px;}
+.plan-month-card .pmc-kcal{font-size:9px;color:rgba(255,255,255,.65);margin-top:2px;}
+
+/* ---- week calendar grid inside plan ---- */
+.week-cal-grid{margin-bottom:14px;background:var(--inp);border-radius:12px;padding:10px 8px;}
+.week-cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px;}
+.week-cal-dow{font-size:9px;font-weight:600;color:var(--tx3);text-align:center;padding:2px 0;}
+.week-cal-dow.sat{color:var(--bl);}.week-cal-dow.sun{color:var(--rd);}
+.week-cal-dow.sat{color:var(--bl);}
+.week-cal-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px;}
+.week-cal-day{aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:var(--tx2);background:var(--inp);position:relative;cursor:pointer;transition:.15s;}
+.week-cal-day:hover{background:var(--acL);color:var(--ac);}
+.week-cal-day.empty{background:transparent;cursor:default;}
+.week-cal-day.today-mark{background:var(--ac);color:#fff;font-weight:700;}
+.week-cal-day.has-plan::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:#9B59B6;}
+.week-cal-day.has-plan.today-mark::after{background:rgba(255,255,255,.7);}
+.week-cal-day .wcd-day{font-size:12px;font-weight:600;line-height:1;}
+.week-cal-day .wcd-dot-row{display:flex;gap:1px;margin-top:2px;justify-content:center;}
+.week-cal-day .wcd-dot{width:4px;height:4px;border-radius:50%;}
+.week-cal-day.empty{pointer-events:none;background:transparent!important;}
+/* カレンダーグリッドの間隔 */
+.week-cal-header{gap:3px;}
+.week-cal-row{gap:3px;}
+
+.cal-day.empty{cursor:default;}
+.cal-day.empty:hover{background:none;}
+.cal-dots{display:flex;gap:2px;position:absolute;bottom:2px;}
+.cal-dot{width:5px;height:5px;border-radius:50%;}
+.cal-dot.food{background:var(--ac);}
+.cal-dot.ex{background:var(--gn);}
+.cal-dot.gym{background:var(--pu);}
+.cal-dot.plan{background:#9B59B6;}
+.cal-day{cursor:pointer;}
+
+.stg{margin-bottom:22px;}
+.stg h3{font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--bdL);}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:10px 0;}
+.sr label{font-size:13px;color:var(--tx2);}
+.sr input,.sr select{width:150px;padding:9px 11px;border:2px solid var(--bd);border-radius:9px;font-size:13px;outline:none;background:var(--inp);text-align:right;transition:.2s;}
+.sr input:focus,.sr select:focus{border-color:var(--ac);}
+.bsave{width:100%;padding:13px;background:var(--ac);color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;}
+.bdanger{width:100%;padding:13px;background:none;color:var(--rd);border:2px solid var(--rdL);border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;margin-top:7px;transition:.2s;}
+.bdanger:hover{background:var(--rdL);}
+.bsec{width:100%;padding:13px;background:none;color:var(--bl);border:2px solid var(--blL);border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;margin-top:7px;transition:.2s;}
+.bsec:hover{background:var(--blL);}
+
+.hi{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--inp);border-radius:9px;margin-bottom:5px;font-size:12px;}
+
+.def-pills{display:flex;gap:6px;margin-top:4px;}
+.def-pill{padding:8px 16px;border-radius:10px;border:2px solid var(--bd);background:var(--card);font-size:13px;font-weight:500;cursor:pointer;transition:.2s;text-align:center;}
+.def-pill.on{border-color:var(--ac);background:var(--acL);color:var(--ac);font-weight:600;}
+
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--tx);color:#fff;padding:11px 22px;border-radius:11px;font-size:13px;font-weight:500;z-index:3000;transition:transform .35s cubic-bezier(.4,0,.2,1);box-shadow:var(--shL);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+.empty{text-align:center;padding:24px 14px;color:var(--tx3);font-size:13px;}
+.empty .ei{font-size:28px;margin-bottom:6px;}
+
+/* PWA install banner */
+.install-banner{display:none;position:fixed;bottom:calc(var(--navH)+env(safe-area-inset-bottom,0px)+8px);left:16px;right:16px;background:var(--card);border-radius:16px;padding:16px 20px;box-shadow:var(--shL);z-index:999;animation:su .4s ease;}
+.install-banner.show{display:flex;align-items:center;gap:12px;}
+.install-banner .ib-text{flex:1;font-size:13px;font-weight:500;color:var(--tx2);}
+.install-banner .ib-text b{color:var(--tx);display:block;font-size:14px;margin-bottom:2px;}
+.install-banner .ib-btn{padding:10px 18px;background:var(--ac);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;}
+.install-banner .ib-close{background:none;border:none;font-size:18px;color:var(--tx3);cursor:pointer;padding:4px;}
+
+/* ===== SWIPE DASH CARD layout ===== */
+.dash-wrap{position:relative;overflow:hidden;margin-bottom:8px;}
+.dash-track{display:flex;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform;}
+.dash-card{min-width:100%;box-sizing:border-box;}
+.dash-dots{display:flex;justify-content:center;gap:6px;padding:8px 0 2px;}
+.dash-dot{width:6px;height:6px;border-radius:50%;background:var(--bd);cursor:pointer;transition:.2s;}
+.dash-dot.on{background:var(--ac);width:16px;border-radius:3px;}
+/* ===== Weight history edit buttons ===== */
+.hi-btns{display:flex;gap:4px;}
+.hi-btn{padding:3px 8px;border:1.5px solid var(--bd);border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--card);color:var(--tx2);transition:.15s;}
+.hi-btn:hover{border-color:var(--ac);color:var(--ac);}
+.hi-btn.hi-del:hover{border-color:var(--rd);color:var(--rd);}
+/* ===== Preset grid improvements ===== */
+.pi{transition:.2s;active-transform:scale(.97);}
+.pi:active{transform:scale(.97);}
+
+@media(max-width:400px){.pgrid{grid-template-columns:repeat(2,1fr);}.hb{font-size:42px;}.sg{grid-template-columns:1fr;}.gar .gan{flex:1 1 100%;}}
+
+/* ===== PLAN PAGE ===== */
+/* Hero */
+.plan-hero{background:linear-gradient(145deg,#E05A30 0%,#C94A24 55%,#A83B1C 100%);border-radius:22px;padding:24px 22px 20px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden;}
+.plan-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(255,255,255,.18) 0%,transparent 65%);border-radius:50%;}
+.plan-hero::after{content:'';position:absolute;bottom:-50px;left:-15px;width:130px;height:130px;background:radial-gradient(circle,rgba(255,255,255,.08) 0%,transparent 65%);border-radius:50%;}
+.plan-hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;position:relative;z-index:1;}
+.plan-hero-eyebrow{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;opacity:.5;margin-bottom:4px;}
+.plan-hero-title{font-family:'Playfair Display',serif;font-size:48px;font-weight:800;line-height:1;letter-spacing:-1px;}
+.plan-hero-arrow{font-size:28px;opacity:.4;margin:0 4px;font-family:'Outfit',sans-serif;}
+.plan-hero-unit{font-size:22px;opacity:.5;font-family:'Outfit',sans-serif;font-weight:400;}
+.plan-hero-dates{font-size:11px;opacity:.45;margin-top:5px;font-weight:500;}
+.plan-hero-right{text-align:right;}
+.plan-hero-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.8px;opacity:.4;font-weight:600;}
+.plan-hero-stat-val{font-family:'Playfair Display',serif;font-size:36px;font-weight:800;color:rgba(255,255,255,.9);line-height:1.1;}
+/* progress in hero */
+.plan-prog-wrap{position:relative;z-index:1;margin-bottom:16px;}
+.plan-prog-labels{display:flex;justify-content:space-between;font-size:10px;opacity:.5;margin-bottom:6px;}
+.plan-prog-track{height:5px;background:rgba(255,255,255,.12);border-radius:3px;position:relative;overflow:visible;}
+.plan-prog-fill{height:100%;background:linear-gradient(90deg,#E05A30,#D4960A);border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);position:relative;}
+.plan-prog-cursor{width:12px;height:12px;background:#fff;border:2px solid var(--ac);border-radius:50%;position:absolute;top:-3.5px;transform:translateX(-50%);transition:left .8s cubic-bezier(.4,0,.2,1);box-shadow:0 0 6px rgba(224,90,48,.6);}
+.plan-prog-dates{display:flex;justify-content:space-between;font-size:9px;opacity:.35;margin-top:5px;}
+/* mini stats */
+.plan-mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:relative;z-index:1;}
+.plan-mini-stat{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 6px;text-align:center;}
+.pmv{font-size:17px;font-weight:700;line-height:1.1;color:#fff;}
+.pml{font-size:9px;opacity:.45;margin-top:2px;letter-spacing:.3px;}
+/* notice card */
+.plan-notice-card{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--sh);}
+.plan-notice-title{font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.plan-notice-items{display:grid;gap:10px;}
+.plan-ni{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--tx2);line-height:1.55;}
+.plan-ni b{color:var(--tx);display:block;font-weight:600;margin-bottom:1px;}
+.plan-ni-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border:1.5px solid var(--bd);}
+/* tabs */
+.plan-tabs-wrap{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;-webkit-overflow-scrolling:touch;}
+.plan-ptab{padding:8px 12px;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);cursor:pointer;transition:.2s;text-align:center;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:1px;}
+.ptab-f{font-size:12px;font-weight:700;color:var(--tx2);line-height:1;}
+.ptab-d{font-size:9px;color:var(--tx3);line-height:1;}
+.plan-ptab.on{background:var(--ac);border-color:var(--ac);}
+.plan-ptab.on .ptab-f,.plan-ptab.on .ptab-d{color:#fff;}
+/* phase header */
+.plan-phase-hd{border-radius:14px;padding:15px 18px;margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+.plan-phase-badge{padding:3px 11px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+.plan-phase-info{flex:1;}
+.plan-phase-title{font-size:14px;font-weight:700;}
+.plan-phase-sub{font-size:11px;opacity:.65;margin-top:1px;}
+.plan-phase-goal{text-align:right;font-size:13px;font-weight:700;white-space:nowrap;}
+/* alert */
+.plan-alert{padding:10px 13px;border-radius:10px;font-size:12px;margin-bottom:12px;line-height:1.6;}
+.plan-alert.warn{background:var(--ylL);color:#795300;}
+.plan-alert.info{background:var(--blL);color:#0d4b9e;}
+.plan-alert.suc{background:var(--gnL);color:#0d6b3e;}
+/* week accordion */
+.plan-week{border:1.5px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:10px;transition:border-color .2s,box-shadow .2s;box-shadow:var(--sh);}
+.plan-week.active-week{border-color:var(--ac);box-shadow:0 4px 16px rgba(224,90,48,.15);}
+.plan-week-head{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bdL);cursor:pointer;user-select:none;}
+.plan-wk-left{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.plan-wk-dates{font-size:10px;font-weight:600;color:var(--tx3);}
+.plan-wk-title{font-size:13px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.plan-week-tag{font-size:10px;padding:2px 8px;border-radius:8px;white-space:nowrap;}
+.plan-tag-default{background:var(--acL);color:var(--ac);}
+.plan-tag-gn{background:var(--gnL);color:var(--gn);}
+.plan-tag-pu{background:var(--puL);color:var(--pu);}
+.plan-tag-yl{background:var(--ylL);color:var(--yl);}
+.plan-tag-rd{background:var(--rdL);color:var(--rd);}
+.plan-wk-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.plan-chev{font-size:10px;color:var(--tx3);transition:transform .2s;}
+.plan-week.open .plan-chev{transform:rotate(180deg);}
+.plan-week-body{display:none;padding:14px;border-top:1.5px solid var(--bdL);}
+.plan-week.open .plan-week-body{display:block;}
+/* body sections */
+.plan-body-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;}
+@media(max-width:520px){.plan-body-grid{grid-template-columns:1fr;}}
+.plan-sec-title{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;}
+/* training rows */
+.plan-tr{display:flex;gap:6px;padding:5px 0;border-bottom:1px solid var(--bdL);align-items:flex-start;min-width:0;}
+.plan-tr:last-child{border-bottom:none;}
+.plan-td{font-size:10px;font-weight:700;color:var(--tx3);min-width:44px;max-width:60px;padding-top:2px;flex-shrink:0;line-height:1.4;}
+.plan-tc{font-size:12px;color:var(--tx);line-height:1.55;word-break:break-all;overflow-wrap:anywhere;min-width:0;flex:1;}
+.plan-tc.rest{color:var(--tx3);font-style:italic;}
+/* muscle emphasis */
+.plan-muscle-badge{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:600;background:var(--puL);color:var(--pu);margin-right:3px;}
+/* meal slots */
+.plan-ms{margin-bottom:9px;}
+.plan-ms:last-child{margin-bottom:0;}
+.plan-ml{font-size:10px;font-weight:700;color:var(--tx3);margin-bottom:4px;}
+.plan-mo{background:var(--inp);border-radius:7px;padding:7px 10px;font-size:12px;color:var(--tx);line-height:1.5;margin-bottom:3px;word-break:break-all;overflow-wrap:anywhere;}
+.plan-mo:last-child{margin-bottom:0;}
+.plan-molab{font-size:10px;color:var(--ac);font-weight:600;margin-right:3px;}
+.plan-kcal{font-size:10px;color:var(--tx3);display:block;margin-top:2px;}
+/* check / todo */
+.plan-checks{margin-top:12px;background:var(--inp);border-radius:10px;padding:10px 12px;}
+.plan-check-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--bdL);font-size:12px;color:var(--tx);cursor:pointer;user-select:none;}
+.plan-check-item:last-child{border-bottom:none;}
+.plan-check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--bd);background:var(--card);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.15s;margin-top:1px;}
+.plan-check-item.done .plan-check-box{background:var(--gn);border-color:var(--gn);color:#fff;}
+.plan-check-item.done .plan-check-text{text-decoration:line-through;color:var(--tx3);}
+.plan-check-progress{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.plan-check-pbar{flex:1;height:4px;background:var(--bdL);border-radius:2px;overflow:hidden;}
+.plan-check-pfill{height:100%;background:var(--gn);border-radius:2px;transition:width .3s;}
+/* today badge */
+.plan-today-badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;background:var(--ac);color:#fff;}
+/* goal card */
+.plan-goal-card{background:linear-gradient(135deg,#1B1918,#2E2220);border-radius:14px;padding:16px 18px;margin-top:8px;color:#fff;}
+.plan-goal-items{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.plan-goal-item{background:rgba(255,255,255,.07);border-radius:10px;padding:10px;text-align:center;}
+.plan-goal-val{font-size:20px;font-weight:700;color:var(--ac);}
+.plan-goal-label{font-size:10px;opacity:.5;margin-top:2px;}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div class="ov" id="ob">
+  <div class="modal">
+    <h2>はじめよう 🔥</h2>
+    <p class="sub">基本情報を入力して始めましょう。</p>
+    <div class="fg"><label>ニックネーム</label><input type="text" id="ob-n" placeholder="例: ゲン" /></div>
+    <div class="r2">
+      <div class="fg"><label>現在の体重 (kg)</label><input type="number" step="0.1" id="ob-w" placeholder="80.0" /></div>
+      <div class="fg"><label>目標体重 (kg)</label><input type="number" step="0.1" id="ob-g" placeholder="70.0" /></div>
+    </div>
+    <div class="r2">
+      <div class="fg"><label>身長 (cm)</label><input type="number" id="ob-h" placeholder="175" /></div>
+      <div class="fg"><label>目標日</label><input type="date" id="ob-d" /></div>
+    </div>
+    <div class="r2">
+      <div class="fg"><label>性別</label><select id="ob-gd"><option value="male">男性</option><option value="female">女性</option></select></div>
+      <div class="fg"><label>年齢</label><input type="number" id="ob-a" placeholder="30" /></div>
+    </div>
+    <button class="btnP" onclick="doOb()">ダイエットを始める →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- PLAN DAY MODAL -->
+<div class="ov hidden" id="plan-day-modal" onclick="if(event.target===this)closeDayPlan()">
+  <div class="modal" style="padding:28px 24px;max-width:400px;" onclick="event.stopPropagation()" style="position:relative;z-index:2001;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <div id="pdm-date" style="font-size:13px;font-weight:600;color:var(--tx3)"></div>
+      <button onclick="closeDayPlan()" style="background:none;border:none;font-size:18px;color:var(--tx3);cursor:pointer;padding:4px;">✕</button>
+    </div>
+    <div id="pdm-title" style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:16px;"></div>
+    <div id="pdm-content" style="font-size:13px;line-height:1.8;color:var(--tx2);"></div>
+    <button onclick="closeDayPlan()" style="width:100%;margin-top:20px;padding:12px;background:var(--ac);color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;">閉じる</button>
+  </div>
+</div>
+
+<!-- PWA Install Banner -->
+<div class="install-banner" id="install-banner">
+  <div class="ib-text"><b>LEANをインストール</b>ホーム画面に追加してアプリのように使えます</div>
+  <button class="ib-btn" id="install-btn">追加</button>
+  <button class="ib-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- HOME -->
+<div class="pg on" id="pg-home">
+  <div class="ph" style="margin-bottom:6px;"><div class="pt">ホーム</div><div class="pd" id="hdate" style="font-size:12px;"></div></div>
+
+
+  <!-- HERO SWIPE DASHBOARD -->
+  <div class="dash-wrap" id="dash-wrap">
+    <div class="dash-track" id="dash-track">
+
+      <!-- Card 0: 目標進捗 -->
+      <div class="dash-card">
+        <div class="cd" style="margin-bottom:0;border-radius:22px;padding:20px;">
+          <!-- 上段: 日数と目標 -->
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+            <div>
+              <div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;">目標まで</div>
+              <div style="font-size:42px;font-weight:800;color:var(--tx);line-height:1;font-family:'Playfair Display',serif;" id="hdays">--<span style="font-size:16px;font-weight:400;color:var(--tx3)">日</span></div>
+              <div style="font-size:11px;color:var(--tx3);margin-top:3px;" id="hdate2"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+              <div style="text-align:right;">
+                <div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;">目標体重</div>
+                <div style="font-size:26px;font-weight:700;color:var(--ac);" id="hgoal">--<span style="font-size:13px;color:var(--tx3)">kg</span></div>
+              </div>
+              <!-- 進捗リング -->
+              <div class="hero-prog-ring">
+                <svg width="56" height="56" viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="23" fill="none" stroke="var(--bdL)" stroke-width="5"/>
+                  <circle id="prog-ring-circle" cx="28" cy="28" r="23" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="144.5"/>
+                </svg>
+                <div class="ring-val" id="hpct-ring" style="color:var(--ac);font-size:10px;font-weight:700;">0%</div>
+              </div>
+            </div>
+          </div>
+          <!-- 進捗バー -->
+          <div style="margin-bottom:4px;">
+            <div style="height:7px;background:var(--bdL);border-radius:4px;overflow:hidden;">
+              <div class="pf" id="hprog" style="height:100%;background:linear-gradient(90deg,var(--ac),var(--yl));border-radius:4px;transition:width .6s ease;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--tx3);">
+              <span id="hstw">--</span><span id="hpct" style="font-weight:600;color:var(--ac)">0%</span><span id="hglw">--</span>
+            </div>
+          </div>
+          <!-- 3ステータス -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;">
+            <div style="text-align:center;padding:8px;background:var(--inp);border-radius:9px;">
+              <div style="font-size:10px;color:var(--tx3);margin-bottom:2px;">開始</div>
+              <div style="font-size:14px;font-weight:700;color:var(--tx);" id="h-start-w">80<span style="font-size:10px">kg</span></div>
+            </div>
+            <div style="text-align:center;padding:8px;background:var(--acL);border-radius:9px;">
+              <div style="font-size:10px;color:var(--ac);margin-bottom:2px;">現在</div>
+              <div style="font-size:14px;font-weight:700;color:var(--ac);" id="h-cur-w">--<span style="font-size:10px">kg</span></div>
+            </div>
+            <div style="text-align:center;padding:8px;background:var(--gnL);border-radius:9px;">
+              <div style="font-size:10px;color:var(--gn);margin-bottom:2px;">目標</div>
+              <div style="font-size:14px;font-weight:700;color:var(--gn);" id="h-goal-w">67<span style="font-size:10px">kg</span></div>
+            </div>
+          </div>
+          <!-- 累積赤字 -->
+          <div style="margin-top:12px;padding:10px 12px;background:var(--gnL);border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <span style="font-size:11px;font-weight:600;color:var(--gn);">🔥 累積消費カロリー</span>
+              <span style="font-size:13px;font-weight:700;color:var(--gn);" id="h-cum-def">-- kcal</span>
+            </div>
+            <div style="height:5px;background:rgba(31,165,104,.2);border-radius:3px;overflow:hidden;">
+              <div id="h-def-fill" style="height:100%;background:var(--gn);border-radius:3px;width:0%;transition:width .6s;"></div>
+            </div>
+            <div style="font-size:10px;color:var(--gn);opacity:.7;margin-top:3px;text-align:right;" id="h-def-goal"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 1: 今日のカロリー -->
+      <div class="dash-card">
+        <div class="cd" style="margin-bottom:0;border-radius:22px;padding:20px;">
+          <div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;">今日のカロリー</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <!-- Ring 1: 摂取カロリー -->
+            <div style="text-align:center;">
+              <div style="position:relative;width:90px;height:90px;margin:0 auto 6px;overflow:hidden;">
+                <canvas id="cring1" width="90" height="90"></canvas>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.2;">
+                  <span style="display:block;font-size:14px;font-weight:700;color:var(--ac);" id="cin">0</span>
+                  <span style="font-size:8px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;">摂取</span>
+                </div>
+              </div>
+              <div style="font-size:10px;font-weight:600;color:var(--tx2);">目標摂取</div>
+              <div style="font-size:10px;color:var(--tx3);">/ <span id="cin-tgt">--</span> kcal</div>
+            </div>
+            <!-- Ring 2: 消費カロリー（運動のみ） -->
+            <div style="text-align:center;">
+              <div style="position:relative;width:90px;height:90px;margin:0 auto 6px;overflow:hidden;">
+                <canvas id="cring2" width="90" height="90"></canvas>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.2;">
+                  <span style="display:block;font-size:14px;font-weight:700;color:var(--gn);" id="cout">0</span>
+                  <span style="font-size:8px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;">消費</span>
+                </div>
+              </div>
+              <div style="font-size:10px;font-weight:600;color:var(--tx2);">消費 kcal</div>
+              <div style="font-size:10px;color:var(--tx3);">運動のみ</div>
+            </div>
+            <!-- Ring 3: 収支（差し引きカロリー） -->
+            <div style="text-align:center;">
+              <div style="position:relative;width:90px;height:90px;margin:0 auto 6px;overflow:hidden;">
+                <canvas id="cring3" width="90" height="90"></canvas>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.2;">
+                  <span style="display:block;font-size:14px;font-weight:700;" id="ctot">0</span>
+                  <span style="font-size:8px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;">収支</span>
+                </div>
+              </div>
+              <div style="font-size:10px;font-weight:600;color:var(--tx2);">差し引き</div>
+              <div style="font-size:10px;color:var(--tx3);" id="cpct">−500目標</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:space-around;font-size:10px;">
+            <span style="color:var(--ac);">● 摂取</span>
+            <span style="color:var(--gn);">● 消費</span>
+            <span style="color:var(--gn);">● 収支</span>
+          </div>
+          <div style="margin-top:6px;font-size:10px;opacity:.4;" id="phase-kcal-note"></div>
+        </div>
+      </div>
+
+      <!-- Card 2: 体重 -->
+      <div class="dash-card">
+        <div class="cd" style="margin-bottom:0;border-radius:22px;padding:20px;">
+          <div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">体重</div>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <div style="font-size:44px;font-weight:800;color:var(--tx);line-height:1;font-family:'Playfair Display',serif;" id="hcw">--<span style="font-size:16px;font-weight:400;color:var(--tx3)">kg</span></div>
+              <div style="font-size:12px;color:var(--tx3);margin-top:5px;">前日比 <span id="hdiff" class="pb" style="background:var(--inp);color:var(--tx2);padding:2px 9px;border-radius:10px;">--</span></div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;color:var(--tx3);margin-bottom:2px;">BMI</div>
+              <div style="font-size:30px;font-weight:700;color:var(--tx);" id="bmiv">--</div>
+            </div>
+          </div>
+          <div class="bmit"><div class="bmid" id="bmidot"></div></div>
+          <div class="bmir"><span>痩せ</span><span>標準</span><span>肥満</span></div>
+          <div class="wq" style="margin-top:14px;">
+            <input type="number" step="0.1" id="hwi" placeholder="今日の体重を入力 (kg)"/>
+            <button onclick="recW()">⚖️ 記録</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: 基礎代謝・目標摂取 -->
+      <div class="dash-card">
+        <div class="cd" style="margin-bottom:0;border-radius:22px;padding:20px;">
+          <div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;">代謝・目標設定</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:var(--inp);border-radius:10px;padding:12px;">
+              <div style="font-size:10px;color:var(--tx3);margin-bottom:3px;">基礎代謝 BMR</div>
+              <div style="font-size:20px;font-weight:700;color:var(--tx);" id="hbmr">--<span style="font-size:11px;color:var(--tx3)">kcal</span></div>
+            </div>
+            <div style="background:var(--inp);border-radius:10px;padding:12px;">
+              <div style="font-size:10px;color:var(--tx3);margin-bottom:3px;">TDEE（維持）</div>
+              <div style="font-size:20px;font-weight:700;color:var(--tx);" id="htdee">--<span style="font-size:11px;color:var(--tx3)">kcal</span></div>
+            </div>
+            <div style="background:var(--acL);border:1.5px solid var(--ac);border-radius:12px;padding:14px;grid-column:span 2;">
+              <div style="font-size:11px;font-weight:600;color:var(--ac);margin-bottom:3px;">🎯 今日の目標摂取量</div>
+              <div style="font-size:32px;font-weight:800;color:var(--tx);line-height:1;" id="htgt">--<span style="font-size:14px;color:var(--tx3);font-weight:400">kcal</span></div>
+              <div style="font-size:10px;color:var(--tx3);margin-top:3px;" id="htgt-note">フェーズ目標に連動</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- dots -->
+    <div class="dash-dots">
+      <div class="dash-dot on" onclick="goCard(0)"></div>
+      <div class="dash-dot" onclick="goCard(1)"></div>
+      <div class="dash-dot" onclick="goCard(2)"></div>
+      <div class="dash-dot" onclick="goCard(3)"></div>
+    </div>
+  </div>
+
+  <!-- 選択日付バー（カレンダー・代謝上部） -->
+  <div class="home-date-bar hidden" id="home-date-bar">
+    <span id="home-date-bar-text">📅 今日のデータ</span>
+    <button onclick="resetToToday()">今日に戻る ✕</button>
+  </div>
+
+  <!-- カレンダー -->
+  <div class="cd">
+    <div class="cal-head"><button onclick="calShift(-1)">◀</button><div class="cal-title" id="cal-title"></div><button onclick="calShift(1)">▶</button></div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--tx3);">
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);vertical-align:middle;"></span> 食事</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gn);vertical-align:middle;"></span> 運動</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pu);vertical-align:middle;"></span> ジム</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#9B59B6;vertical-align:middle;"></span> プラン</span>
+    </div>
+  </div>
+
+  <!-- 体重推移 -->
+  <div class="cd">
+    <div class="ch" style="justify-content:space-between;"><div style="display:flex;align-items:center;gap:8px;"><div class="ci" style="background:var(--blL)">📈</div><div class="ct">体重推移</div></div><div class="pts"><button class="ptb on" onclick="sP(7,this)">7日</button><button class="ptb" onclick="sP(30,this)">30日</button><button class="ptb" onclick="sP(999,this)">全て</button></div></div>
+    <div class="chb"><canvas id="wchart"></canvas></div>
+  </div>
+
+  <!-- 最近の体重（編集・削除機能付き） -->
+  <div class="cd">
+    <div class="ch"><div class="ci" style="background:var(--puL)">📋</div><div class="ct">体重記録</div></div>
+    <div id="whist"></div>
+  </div>
+</div>
+
+<!-- FOOD -->
+<div class="pg" id="pg-food">
+  <div class="ph"><div class="pt">食事記録</div></div>
+  <div class="dn"><button onclick="sd('f',-1)">◀</button><div class="dd" id="fdl"></div><button onclick="sd('f',1)">▶</button><button class="dt" onclick="gt('f')">今日</button></div>
+  <div class="sb">
+    <div class="sbi"><div class="sv" id="ftot" style="color:var(--ac)">0</div><div class="sl">摂取 kcal</div></div>
+    <div class="sbi"><div class="sv" id="ftgt">--</div><div class="sl">目標 kcal</div></div>
+    <div class="sbi"><div class="sv" id="frem" style="color:var(--gn)">--</div><div class="sl">残り kcal</div></div>
+  </div>
+  <div class="st">
+    <button class="stb on" onclick="sft('rec',this)">📝 記録</button>
+    <button class="stb" onclick="sft('pre',this)">⭐ プリセット</button>
+    <button class="stb" onclick="sft('mng',this)">⚙️ 編集</button>
+  </div>
+  <div id="ft-rec"><div class="cd">
+    <div class="st" id="meal-tabs">
+      <button class="stb on" onclick="setMC('朝食',this)" style="font-size:11px;">🌅 朝食</button>
+      <button class="stb" onclick="setMC('昼食',this)" style="font-size:11px;">☀️ 昼食</button>
+      <button class="stb" onclick="setMC('夕食',this)" style="font-size:11px;">🌙 夕食</button>
+      <button class="stb" onclick="setMC('間食',this)" style="font-size:11px;">🍪 間食</button>
+      <button class="stb" onclick="setMC('飲み会',this)" style="font-size:11px;">🍻 飲み会</button>
+    </div>
+    <div id="flog"></div>
+    <div class="ar">
+      <select id="fe" class="anum" style="width:auto;"><option>🍚</option><option>🥩</option><option>🐟</option><option>🥗</option><option>🍜</option><option>🍰</option><option>🥤</option><option>🍛</option><option>🍳</option><option>🥪</option><option>🍕</option><option>🍺</option><option>🍣</option><option>🦐</option><option>🥦</option><option>🍌</option><option>🐓</option><option>🥚</option><option>🥛</option><option>🍵</option><option>☕</option><option>🫘</option><option>🥃</option><option>🍶</option><option>🥕</option><option>🌽</option><option>🫐</option><option>🍎</option><option>🍊</option><option>🥜</option><option>🧀</option><option>🍫</option><option>🌾</option><option>🥬</option><option>🍄</option><option>🥒</option><option>🧆</option><option>🫙</option></select>
+      <input class="an" type="text" id="fn" placeholder="料理名" />
+      <input class="anum" type="number" id="fc" placeholder="kcal" />
+      <button class="ba" style="background:var(--ac);" onclick="addF()">追加</button>
+    </div>
+  </div></div>
+  <div id="ft-pre" style="display:none;">
+  <div class="cd" style="padding:12px 14px 6px;">
+    <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch;">
+      <button class="stb on" onclick="filterPreset('all',this)" style="font-size:11px;white-space:nowrap;flex-shrink:0;">全て</button>
+      <button class="stb" onclick="filterPreset('sake',this)" style="font-size:11px;white-space:nowrap;flex-shrink:0;">🍺 お酒</button>
+      <button class="stb" onclick="filterPreset('fish',this)" style="font-size:11px;white-space:nowrap;flex-shrink:0;">🐟 魚・刺身</button>
+      <button class="stb" onclick="filterPreset('protein',this)" style="font-size:11px;white-space:nowrap;flex-shrink:0;">💪 タンパク</button>
+      <button class="stb" onclick="filterPreset('veggie',this)" style="font-size:11px;white-space:nowrap;flex-shrink:0;">🥦 野菜</button>
+      <button class="stb" onclick="filterPreset('meal',this)" style="font-size:11px;white-space:nowrap;flex-shrink:0;">🍽 主食</button>
+    </div>
+    <input type="text" id="preset-search" placeholder="🔍 プリセット検索..."
+      style="width:100%;padding:9px 12px;border:1.5px solid var(--bd);border-radius:9px;font-size:13px;background:var(--inp);outline:none;margin-bottom:10px;box-sizing:border-box;"
+      oninput="searchPreset(this.value)" />
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+</div>
+  <div id="ft-mng" style="display:none;"><div class="cd"><div id="pmng"></div>
+    <div class="ar" style="margin-top:10px;">
+      <select id="pme" class="anum" style="width:auto;"><option>🍚</option><option>🥩</option><option>🐟</option><option>🥗</option><option>🍜</option><option>🍰</option><option>🥤</option><option>🍛</option><option>🍳</option><option>🥪</option><option>🍕</option><option>🍺</option><option>🍣</option><option>🦐</option><option>🥦</option><option>🍌</option><option>🐓</option><option>🥚</option><option>🥛</option><option>🍵</option><option>☕</option><option>🫘</option><option>🥃</option><option>🍶</option><option>🥕</option><option>🌽</option><option>🫐</option><option>🍎</option><option>🍊</option><option>🥜</option><option>🧀</option><option>🍫</option><option>🌾</option><option>🥬</option><option>🍄</option><option>🥒</option><option>🧆</option><option>🫙</option></select>
+      <input class="an" type="text" id="pmn" placeholder="名前" />
+      <input class="anum" type="number" id="pmc" placeholder="kcal" />
+      <button class="ba" style="background:var(--ac);" onclick="addP()">登録</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- EXERCISE -->
+<div class="pg" id="pg-ex">
+  <div class="ph"><div class="pt">運動記録</div></div>
+  <div class="dn"><button onclick="sd('e',-1)">◀</button><div class="dd" id="edl"></div><button onclick="sd('e',1)">▶</button><button class="dt" onclick="gt('e')">今日</button></div>
+  <div class="sb">
+    <div class="sbi"><div class="sv" id="etot" style="color:var(--gn)">0</div><div class="sl">消費 kcal</div></div>
+    <div class="sbi"><div class="sv" id="etm">0</div><div class="sl">時間(分)</div></div>
+  </div>
+  <div class="cd">
+    <div class="cal-head"><button onclick="ecS(-1)">◀</button><div class="cal-title" id="ecal-title"></div><button onclick="ecS(1)">▶</button></div>
+    <div class="cal-grid" id="ecal-grid"></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:8px;font-size:10px;color:var(--tx3);">
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gn);vertical-align:middle;"></span> 有酸素</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pu);vertical-align:middle;"></span> ジム</span>
+    </div>
+  </div>
+  <div class="st"><button class="stb on" onclick="setET('cardio',this)">🏃 有酸素</button><button class="stb" onclick="setET('gym',this)">💪 ジム</button></div>
+  <div id="et-cardio"><div class="cd"><div id="clog"></div>
+    <div class="ar"><select id="ce" class="anum" style="width:auto;"><option>🚶</option><option>🏃</option><option>🚴</option><option>🏊</option><option>🧘</option><option>🎾</option><option>⚽</option><option>🥊</option></select>
+      <input class="an" type="text" id="cn" placeholder="運動内容" />
+      <input class="anum" type="number" id="cc" placeholder="kcal" />
+      <input class="anum" type="number" id="cm" placeholder="分" style="width:50px;" />
+      <button class="ba" style="background:var(--gn);" onclick="addC()">追加</button>
+    </div>
+  </div></div>
+  <div id="et-gym" style="display:none;"><div class="cd">
+    <div class="ch"><div class="ci" style="background:var(--puL)">🏋️</div><div class="ct">ジムログ</div></div>
+    <div id="glog"></div>
+    <!-- 部位タブ -->
+    <div class="gym-parts" id="gym-parts">
+      <button class="gym-part-btn on" onclick="selPart('胸',this)">🫁 胸</button>
+      <button class="gym-part-btn" onclick="selPart('背中',this)">🔙 背中</button>
+      <button class="gym-part-btn" onclick="selPart('肩',this)">💪 肩</button>
+      <button class="gym-part-btn" onclick="selPart('腕',this)">🦾 腕</button>
+      <button class="gym-part-btn" onclick="selPart('脚',this)">🦵 脚</button>
+      <button class="gym-part-btn" onclick="selPart('腹',this)">🎯 腹</button>
+    </div>
+    <!-- 種目グリッド -->
+    <div class="gym-exercises" id="gym-exercises"></div>
+    <!-- 重量・回数・セット入力 -->
+    <div class="gym-inputs">
+      <input class="anum" type="number" id="gkg" placeholder="kg" step="0.5" style="width:64px;"/>
+      <input class="anum" type="number" id="grp" placeholder="回" style="width:54px;"/>
+      <input class="anum" type="number" id="gst" placeholder="set" value="3" style="width:54px;"/>
+      <button class="ba" style="background:var(--pu);flex:1;min-width:60px;" onclick="addG()">➕ 追加</button>
+    </div>
+    <div class="gym-cal-preview" id="gym-cal-preview">種目・重量・回数を選択するとカロリーが表示されます</div>
+    <!-- カスタム種目追加 -->
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bdL);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div style="font-size:11px;font-weight:600;color:var(--tx3);">➕ オリジナル種目を追加</div>
+        <div id="custom-part-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--puL);color:var(--pu);">胸 に追加</div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <input type="text" id="custom-ex-name" placeholder="種目名を入力（例: ケーブルフライ）" class="an" style="flex:1;font-size:12px;padding:8px 10px;"/>
+        <button class="ba" style="background:var(--pu);white-space:nowrap;" onclick="addCustomEx()">追加</button>
+      </div>
+      <input type="hidden" id="custom-ex-met" value="4.5"/>
+    </div>
+  </div></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="pg" id="pg-set">
+  <div class="ph"><div class="pt">設定</div></div>
+  <div class="cd">
+    <div class="stg"><h3>👤 プロフィール</h3>
+      <div class="sr"><label>ニックネーム</label><input type="text" id="sn" /></div>
+      <div class="sr"><label>性別</label><select id="sgd"><option value="male">男性</option><option value="female">女性</option></select></div>
+      <div class="sr"><label>年齢</label><input type="number" id="sa" /></div>
+      <div class="sr"><label>身長 (cm)</label><input type="number" id="sh" /></div>
+      <div class="sr"><label>活動レベル</label><select id="sac"><option value="1.2">低い</option><option value="1.375">やや低い</option><option value="1.55">普通</option><option value="1.725">高い</option></select></div>
+    </div>
+    <div class="stg"><h3>🎯 目標</h3>
+      <div class="sr"><label>開始体重</label><input type="number" step="0.1" id="ssw" /></div>
+      <div class="sr"><label>目標体重</label><input type="number" step="0.1" id="sgw" /></div>
+      <div class="sr"><label>目標日</label><input type="date" id="sdl" /></div>
+      <div class="sr"><label>減量ペース</label><select id="sdef"><option value="300">ゆるめ(−300)</option><option value="500">標準(−500)</option><option value="700">ハード(−700)</option></select></div>
+    </div>
+    <button class="bsave" onclick="saveSt()">保存する</button>
+    <button class="bsec" onclick="csvF()">📊 食事CSV</button>
+    <button class="bsec" onclick="csvE()">📊 運動CSV</button>
+    <button class="bsec" onclick="csvG()">📊 ジムCSV</button>
+    <button class="bsec" onclick="expJ()">📤 JSON出力</button>
+    <button class="bsec" onclick="impJ()">📥 JSONインポート</button>
+    <button class="bdanger" onclick="resetAll()">🗑 すべてリセット</button>
+    <input type="file" id="impFile" accept=".json" style="display:none;" onchange="doImp(event)" />
+  </div>
+</div>
+
+<nav class="tnav">
+  <button class="tb on" onclick="go('home',this)"><span class="ti">🏠</span>ホーム</button>
+  <button class="tb" onclick="go('food',this)"><span class="ti">🍽</span>食事</button>
+  <button class="tb" onclick="go('ex',this)"><span class="ti">🏃</span>運動</button>
+  <button class="tb" onclick="go('plan',this)"><span class="ti">📅</span>プラン</button>
+  <button class="tb" onclick="go('set',this)"><span class="ti">⚙️</span>設定</button>
+</nav>
+
+<!-- PLAN PAGE -->
+<div class="pg" id="pg-plan">
+
+  <!-- Hero header -->
+  <div class="plan-hero">
+    <div class="plan-hero-top">
+      <div>
+        <div class="plan-hero-eyebrow">腹筋可視化プラン</div>
+        <div class="plan-hero-title">78<span class="plan-hero-arrow">→</span>67<span class="plan-hero-unit">kg</span></div>
+        <div class="plan-hero-dates">2026年5月11日〜9月1日</div>
+      </div>
+      <div class="plan-hero-right">
+        <div class="plan-hero-stat-label">目標体脂肪率</div>
+        <div class="plan-hero-stat-val">≤13<span style="font-size:14px">%</span></div>
+        <div class="plan-hero-stat-label" style="margin-top:10px">目標体重</div>
+        <div class="plan-hero-stat-val" style="font-size:28px">67<span style="font-size:14px">kg</span></div>
+      </div>
+    </div>
+    <!-- progress -->
+    <div class="plan-prog-wrap">
+      <div class="plan-prog-labels">
+        <span id="plan-days-label">-- / 113日</span>
+        <span id="plan-phase-cur">フェーズ --</span>
+        <span id="plan-prog-pct">0%</span>
+      </div>
+      <div class="plan-prog-track">
+        <div class="plan-prog-fill" id="plan-prog-bar"></div>
+        <div class="plan-prog-cursor" id="plan-prog-cursor"></div>
+      </div>
+      <div class="plan-prog-dates"><span>3/21</span><span>5/19</span><span>7/14</span><span>8/31</span></div>
+    </div>
+    <!-- mini stats -->
+    <div class="plan-mini-stats">
+      <div class="plan-mini-stat"><div class="pmv" id="plan-stat-remain">--</div><div class="pml">残り日数</div></div>
+      <div class="plan-mini-stat"><div class="pmv">0.7<span style="font-size:11px">kg</span></div><div class="pml">週ペース</div></div>
+      <div class="plan-mini-stat"><div class="pmv">163<span style="font-size:11px">日</span></div><div class="pml">総期間</div></div>
+      <div class="plan-mini-stat"><div class="pmv">17<span style="font-size:11px">kg</span></div><div class="pml">総減量</div></div>
+    </div>
+  </div>
+
+  <!-- 注意事項カード（折りたたみ） -->
+  <div class="cd" style="padding:0;overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;user-select:none;" onclick="toggleNotice()">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="ci" style="background:var(--ylL);font-size:14px;">⚠️</div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--tx);">注意事項・あなた専用ルール</div><div style="font-size:11px;color:var(--tx3);">腰・手首・運動量・重点種目</div></div>
+      </div>
+      <span id="notice-chev" style="font-size:11px;color:var(--tx3);transition:transform .2s;">▼</span>
+    </div>
+    <div id="plan-notice-body" style="display:none;border-top:1px solid var(--bdL);padding:12px 16px;">
+      <div class="plan-notice-items">
+        <div class="plan-ni"><span class="plan-ni-icon" style="background:var(--gnL);color:var(--gn)">☀️</span><div><b>毎朝6:30 朝ルーティン</b>傾斜ウォーキング20分（傾斜10〜12%・5.5km/h）→ドローイン5分。ランニングの日はラン優先。</div></div>
+        <div class="plan-ni"><span class="plan-ni-icon" style="background:var(--puL);color:var(--pu)">🌙</span><div><b>筋トレは夜21〜22時</b>22時終了→0時就寝が理想。就寝2時間前には終わらせる。</div></div>
+        <div class="plan-ni"><span class="plan-ni-icon" style="background:var(--ylL);color:var(--yl)">🦴</span><div><b>腰（ぎっくり腰2回）</b>バーベルスクワット・デッドリフト禁止。毎トレ前ドローイン必須。</div></div>
+        <div class="plan-ni"><span class="plan-ni-icon" style="background:var(--rdL);color:var(--rd)">🤚</span><div><b>右手首（舟状骨偽関節）</b>ニュートラルグリップのみ。高重量バーベルは全期間禁止。</div></div>
+        <div class="plan-ni"><span class="plan-ni-icon" style="background:var(--blL);color:var(--bl)">📊</span><div><b>運動量の上限</b>週6回・1日2時間以内。それ以上はコルチゾール過剰で逆効果。</div></div>
+        <div class="plan-ni"><span class="plan-ni-icon" style="background:var(--acL);color:var(--ac)">💪</span><div><b>逆三角形の重点種目</b>広背筋（ラットプルダウン・チンアップ）・三角筋中部（サイドレイズ）・大胸筋を毎週必ず入れる。</div></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- month grid -->
+  <div class="plan-month-grid" id="plan-tabs"></div>
+
+  <div id="plan-content"></div>
+</div>
+
+<script>
+const K='lean_v3';
+let S={name:'',startWeight:0,goalWeight:0,height:0,deadline:'',gender:'male',age:30,activity:1.55,deficit:500,weights:[],foods:[],exercises:[],gymSets:[],
+presets:[{e:'🍺',n:'ビール350ml缶',c:140},{e:'🍺',n:'ビールジョッキ(中480ml)',c:200},{e:'🍺',n:'ビール500ml缶',c:200},{e:'🥃',n:'ハイボール350ml',c:105},{e:'🥃',n:'ハイボール中ジョッキ',c:140},{e:'🥃',n:'ハイボール500ml',c:150},{e:'🍶',n:'焼酎ソーダ割り350ml',c:110},{e:'🍶',n:'焼酎ソーダ割りジョッキ',c:140},{e:'🍶',n:'焼酎ソーダ割り500ml',c:155},{e:'🥃',n:'テキーラ1杯(45ml)',c:105},{e:'🥚',n:'ゆで卵1個',c:80},{e:'🥚',n:'生卵1個',c:75},{e:'🍚',n:'ご飯100g',c:168},{e:'🍚',n:'ご飯150g',c:252},{e:'🍚',n:'ご飯10g',c:17},{e:'🫘',n:'納豆1パック(45g)',c:90},{e:'🍜',n:'味噌汁(なめこ)',c:35},{e:'🍜',n:'味噌汁(わかめ)',c:25},{e:'🍌',n:'バナナ1本',c:86},{e:'💪',n:'プロテイン1すりきり(30g)',c:113},{e:'💪',n:'プロテイン2すりきり(60g)',c:226},{e:'💪',n:'プロテイン3すりきり(90g)',c:339},{e:'💪',n:'プロテイン4すりきり(120g)',c:452},{e:'🐟',n:'鮭の塩焼き1切(100g)',c:133},{e:'🐟',n:'サバ塩焼き1切(120g)',c:248},{e:'🐟',n:'サバ缶(水煮1缶190g)',c:248},{e:'🍣',n:'刺身まぐろ赤身5切',c:85},{e:'🍣',n:'刺身まぐろ赤身10切',c:170},{e:'🍣',n:'刺身サーモン5切',c:120},{e:'🍣',n:'刺身サーモン10切',c:240},{e:'🍣',n:'刺身ぶり5切',c:130},{e:'🍣',n:'刺身たい5切',c:70},{e:'🍣',n:'刺身いか5切',c:40},{e:'🍣',n:'刺身盛合わせ(小)',c:150},{e:'🍣',n:'刺身盛合わせ(中)',c:250},{e:'🥬',n:'蒸しキャベツ(150g)',c:35},{e:'🥦',n:'蒸しブロッコリー(100g)',c:33},{e:'🥕',n:'蒸しにんじん(100g)',c:37},{e:'🌽',n:'蒸しとうもろこし1本',c:90},{e:'🥟',n:'蒸籠野菜セット(キャベツ・もやし・人参)',c:60},{e:'🍳',n:'卵焼き1人分(卵2個)',c:150},{e:'🥗',n:'サラダ(ドレッシングなし)',c:30},{e:'🥗',n:'サラダ(ドレッシングあり)',c:80},{e:'🐓',n:'鶏むね肉100g(蒸し)',c:108},{e:'🐓',n:'鶏むね肉150g(蒸し)',c:162},{e:'🐓',n:'サラダチキン1個(120g)',c:130},{e:'🥩',n:'牛赤身ステーキ150g',c:225},{e:'🥩',n:'豚ヒレ150g',c:170},{e:'🍚',n:'玄米100g',c:165},{e:'🍚',n:'玄米150g',c:248},{e:'🍜',n:'蕎麦(乾麺80g)',c:282},{e:'🍝',n:'パスタ(乾麺80g)',c:294},{e:'🧆',n:'豆腐1丁(300g)',c:171},{e:'🧆',n:'豆腐半丁(150g)',c:86},{e:'🍵',n:'コーヒー(ブラック)',c:5},{e:'🥤',n:'プロテインシェイク(水)',c:113},{e:'🍛',n:'カレーライス',c:680},{e:'🍜',n:'ラーメン',c:500},{e:'☕',n:'コーヒー(砂糖ミルクあり)',c:55},{e:'🍕',n:'ピザ1切',c:280},{e:'🥪',n:'サンドイッチ',c:350},{e:'🍰',n:'ケーキ1個',c:350},{e:'🍣',n:'刺身あじ5切',c:60},{e:'🍣',n:'刺身あじ10切',c:120},{e:'🦐',n:'刺身えび5尾',c:45},{e:'🍣',n:'刺身ほたて5切',c:75},{e:'🍣',n:'刺身たこ5切',c:35},{e:'🍣',n:'刺身はまち5切',c:125},{e:'🍣',n:'刺身ひらめ5切',c:55},{e:'🍣',n:'刺身盛合わせ(大)',c:380},{e:'🐟',n:'鮭の塩焼き200g',c:266},{e:'🐟',n:'サバの味噌煮1切(120g)',c:250},{e:'🥬',n:'蒸しもやし(150g)',c:25},{e:'🥦',n:'ほうれん草おひたし(100g)',c:25},{e:'🌾',n:'オートミール60g',c:210},{e:'🥛',n:'ギリシャヨーグルト150g',c:90},{e:'🥜',n:'アーモンド20g',c:120},{e:'🥛',n:'無糖ヨーグルト150g',c:85},{e:'🍫',n:'プロテインバー1本',c:180},{e:'🍚',n:'ご飯200g',c:336},{e:'🍚',n:'玄米200g',c:330},{e:'🥚',n:'スクランブルエッグ(卵2個)',c:150},{e:'🍳',n:'目玉焼き(卵1個)',c:95},{e:'🐓',n:'鶏もも肉100g(焼き)',c:190},{e:'🥩',n:'豚ロース100g(焼き)',c:263},{e:'🐟',n:'鮭フレーク大さじ1',c:35},{e:'🧀',n:'カッテージチーズ100g',c:105},{e:'🥦',n:'枝豆(100g)',c:135},{e:'🍊',n:'みかん1個',c:34},{e:'🍎',n:'りんご1個(中)',c:84},{e:'🫐',n:'ブルーベリー100g',c:49}]};
+let VD={f:td(),e:td()},calM=new Date(),ecM=new Date(),curMeal='朝食',obDf=500,wC=null,cR1=null,cR2=null,cR3=null;
+function td(){const n=new Date();return new Date(n.getTime()+9*3600000).toISOString().split('T')[0];}
+function $(id){return document.getElementById(id);}
+function sv(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+function ld(){try{const d=localStorage.getItem(K);if(d){S=JSON.parse(d);S.presets=S.presets||[];S.gymSets=S.gymSets||[];S.deficit=S.deficit||500;return true;}}catch(e){}return false;}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function fD(ds){const d=new Date(ds),w=['日','月','火','水','木','金','土'];return`${d.getMonth()+1}月${d.getDate()}日(${w[d.getDay()]})`;}
+function go(p,b){document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.tb').forEach(x=>x.classList.remove('on'));$('pg-'+p).classList.add('on');b.classList.add('on');window.scrollTo(0,0);({home:rHome,food:rFood,ex:rEx,set:ldSt,plan:rPlan})[p]?.();}
+function sd(t,d){const p=VD[t].split('-').map(Number);const dt=new Date(p[0],p[1]-1,p[2]+d);const ns=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');if(ns>td())return;VD[t]=ns;t==='f'?rFood():rEx();}
+function gt(t){VD[t]=td();t==='f'?rFood():rEx();}
+
+// ONBOARDING
+function obDef(v,el){obDf=v;document.querySelectorAll('#ob .def-pill').forEach(x=>x.classList.remove('on'));el.classList.add('on');}
+function doOb(){const n=$('ob-n').value.trim()||'gens',w=parseFloat($('ob-w').value)||78,g=parseFloat($('ob-g').value)||67,h=parseFloat($('ob-h').value)||175,dl=$('ob-d').value||'2026-09-01',gd=$('ob-gd').value||'male',a=parseInt($('ob-a').value)||30,ac=1.55,def=500;Object.assign(S,{name:n,startWeight:w,goalWeight:g,height:h,deadline:dl,gender:gd,age:a,activity:ac,deficit:def});S.weights=[{date:td(),value:w}];S.foods=[];S.exercises=[];S.gymSets=[];seed321();sv();$('ob').classList.add('hidden');rHome();}
+
+// CALC
+function lw(){return S.weights.length?S.weights[S.weights.length-1].value:S.startWeight;}
+function bmr(){const w=lw();return Math.round(S.gender==='male'?10*w+6.25*S.height-5*S.age+5:10*w+6.25*S.height-5*S.age-161);}
+function tdee(){return Math.round(bmr()*S.activity);}
+// tgt() moved to PHASE_KCAL section
+function bmi(){const h=S.height/100;return(lw()/(h*h)).toFixed(1);}
+function dL(){const d=new Date(S.deadline),n=new Date();n.setHours(0,0,0,0);return Math.max(0,Math.ceil((d-n)/864e5));}
+function prog(){const t=S.startWeight-S.goalWeight;return t<=0?0:Math.min(100,Math.max(0,(S.startWeight-lw())/t*100));}
+function dayC(d){const gymCal=S.gymSets.filter(g=>g.date===d&&g.cal).reduce((s,g)=>s+(g.cal||0),0);return{i:S.foods.filter(f=>f.date===d).reduce((s,f)=>s+f.cal,0),o:S.exercises.filter(e=>e.date===d).reduce((s,e)=>s+e.cal,0)+gymCal};}
+
+// UPDATE HOME FOR SPECIFIC DATE (calendar tap)
+let viewDate=null; // null = today
+
+function resetToToday(){
+  viewDate=null;
+  const bar=$('home-date-bar');
+  if(bar)bar.classList.add('hidden');
+  rHome();
+}
+
+function updateHomeForDate(ds){
+  viewDate=ds;
+  const isToday=(ds===td());
+  const label=isToday?'今日':fD(ds);
+  if($('hdate'))$('hdate').textContent=label;
+  if($('hdate2'))$('hdate2').textContent=label;
+  const{i,o}=dayC(ds);
+  const t=getPlanKcalForDate(ds);
+  $('cin').textContent=i;
+  $('cout').textContent=o;
+  if($('cin-tgt'))$('cin-tgt').textContent=t;
+  if($('htgt'))$('htgt').innerHTML=`${t}<small>kcal</small>`;
+  const def=S.deficit||500;
+  const balance=(t-i)+o;
+  if($('ctot')){$('ctot').textContent=(balance>=0?'−':'+')+Math.abs(balance);$('ctot').style.color=balance>=0?'#1FA568':'#E05A30';}
+  if($('cpct'))$('cpct').textContent=`目標 −${def}`;
+  // weight for that date
+  const wEntry=S.weights.find(w=>w.date===ds);
+  if(wEntry){
+    $('hcw').innerHTML=`${wEntry.value.toFixed(1)}<span style='font-size:16px;font-weight:400;color:var(--tx3)'>kg</span>`;if($('h-cur-w'))$('h-cur-w').innerHTML=`${wEntry.value.toFixed(1)}<span style='font-size:10px'>kg</span>`;
+  } else {
+    $('hcw').innerHTML=`--<small>kg</small>`;
+  }
+  rRing(i,o,t);
+  // scroll to top of home
+  window.scrollTo(0,0);
+  // 日付バー更新
+  const bar=$('home-date-bar');
+  const barText=$('home-date-bar-text');
+  if(bar&&barText){
+    if(isToday){bar.classList.add('hidden');}
+    else{
+      bar.classList.remove('hidden');
+      const d=new Date(ds+'T00:00:00');
+      const w=['日','月','火','水','木','金','土'];
+      barText.textContent=`📅 ${d.getMonth()+1}月${d.getDate()}日(${w[d.getDay()]})のデータを表示中`;
+    }
+  }
+}
+
+function getPlanKcalForDate(ds){
+  const phases=Object.keys(PHASE_KCAL).sort();
+  let kcal=1850;
+  for(const d of phases){if(ds>=d)kcal=PHASE_KCAL[d];}
+  return kcal;
+}
+
+// PHASE KCAL MAP (フェーズ別目標カロリー)
+// フェーズ別目標カロリー（医学的安全設計）
+// TDEE:2702kcal BMR:1743kcal
+// 食事のみの赤字は300〜400kcal。運動で追加消費する設計。
+// BMR(1743)以下には絶対に設定しない。
+const PHASE_KCAL={
+  '2026-05-11':1900, // F1: レース準備&筋肉再起動（5/11〜6/14）
+  '2026-06-15':1800, // F2: 脂肪燃焼加速&筋肉強化（6/15〜7/31）
+  '2026-08-01':1700  // F3: 最終仕上げ・腹筋完成（8/1〜9/1）
+};
+function getPlanKcal(){
+  const today=td();
+  const phases=Object.keys(PHASE_KCAL).sort();
+  let kcal=1600;
+  for(const d of phases){if(today>=d)kcal=PHASE_KCAL[d];}
+  return kcal;
+}
+function tgt(){
+  const planK=getPlanKcal();
+  // BMR以下には絶対に下げない安全装置
+  return Math.max(planK, Math.round(bmr()));
+}
+
+// CUMULATIVE EXERCISE CALORIES (運動消費カロリーのみの累積)
+function cumDeficit(){
+  const start=PLAN_START_DATE;
+  const today=td();
+  let total=0;
+  const allDates=[...new Set([...S.exercises.map(e=>e.date),...S.gymSets.map(g=>g.date)])].filter(d=>d>=start&&d<=today);
+  allDates.forEach(d=>{
+    const {o}=dayC(d);
+    total+=o;
+  });
+  return total;
+}
+
+// SWIPE DASHBOARD
+let dashIdx=0;
+let dashStartX=0;
+function goCard(n){
+  const track=$('dash-track');
+  const cards=track.querySelectorAll('.dash-card');
+  dashIdx=Math.max(0,Math.min(n,cards.length-1));
+  track.style.transform=`translateX(-${dashIdx*100}%)`;
+  document.querySelectorAll('.dash-dot').forEach((d,i)=>d.classList.toggle('on',i===dashIdx));
+}
+function initDash(){
+  const wrap=$('dash-wrap');
+  if(!wrap)return;
+  wrap.addEventListener('touchstart',e=>{dashStartX=e.touches[0].clientX;},{passive:true});
+  wrap.addEventListener('touchend',e=>{
+    const dx=dashStartX-e.changedTouches[0].clientX;
+    if(Math.abs(dx)>40)goCard(dashIdx+(dx>0?1:-1));
+  },{passive:true});
+  // mouse drag for desktop
+  let mdown=false,mx=0;
+  wrap.addEventListener('mousedown',e=>{mdown=true;mx=e.clientX;});
+  wrap.addEventListener('mouseup',e=>{if(!mdown)return;mdown=false;const dx=mx-e.clientX;if(Math.abs(dx)>40)goCard(dashIdx+(dx<0?1:-1));});
+}
+
+// HOME
+function rHome(){
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  if($('hdate'))$('hdate').textContent=dateStr;
+  if($('hdate2'))$('hdate2').textContent=dateStr;
+  // 過去日付参照中はバーを再表示
+  if(viewDate&&viewDate!==td()){
+    updateHomeForDate(viewDate);
+    return;
+  } else if(viewDate===td()||!viewDate){
+    const bar=$('home-date-bar');
+    if(bar)bar.classList.add('hidden');
+  }
+
+  // hero progress
+  $('hdays').innerHTML=`${dL()}<span style="font-size:16px;font-weight:400;color:var(--tx3)">日</span>`;
+  if($('h-start-w'))$('h-start-w').innerHTML=`${S.startWeight}<span style='font-size:10px'>kg</span>`;
+  if($('h-cur-w')){const cw=lw();$('h-cur-w').innerHTML=`${cw.toFixed(1)}<span style='font-size:10px'>kg</span>`;}
+  $('hgoal').innerHTML=`${S.goalWeight}<small>kg</small>`;
+  $('hstw').textContent=S.startWeight+'kg';
+  $('hglw').textContent=S.goalWeight+'kg';
+  const p=prog();
+  $('hprog').style.width=p+'%';
+  $('hpct').textContent=p.toFixed(0)+'%';
+  // ring
+  const ring=$('prog-ring-circle');
+  if(ring){const circ=144.5;ring.style.strokeDashoffset=(circ*(1-p/100)).toFixed(1);}
+  if($('hpct-ring'))$('hpct-ring').textContent=p.toFixed(0)+'%';
+
+  // weight
+  const w=lw();
+  $('hcw').innerHTML=`${w.toFixed(1)}<small>kg</small>`;
+  if(S.weights.length>=2){
+    const pv=S.weights[S.weights.length-2].value;
+    const d=(w-pv).toFixed(1);
+    const el=$('hdiff');
+    el.textContent=(d>0?'+':'')+d+'kg';
+    el.style.background=d<=0?'rgba(31,165,104,.3)':'rgba(217,68,68,.3)';
+    el.style.color=d<=0?'#25D4A0':'#ff6b6b';
+  }
+  const bi=bmi();
+  $('bmiv').textContent=bi;
+  $('bmidot').style.left=Math.min(100,Math.max(0,(bi-15)/20*100))+'%';
+
+  // calories
+  const{i,o}=dayC(td());
+  const t=tgt();
+  $('cin').textContent=i;
+  $('cout').textContent=o;
+  if($('cin-tgt'))$('cin-tgt').textContent=t;
+  const def=S.deficit||500;
+  const balance=(t-i)+o;
+  if($('ctot')){$('ctot').textContent=(balance>=0?'−':'+')+Math.abs(balance);$('ctot').style.color=balance>=0?'#1FA568':'#E05A30';}
+  if($('cpct'))$('cpct').textContent=`目標 −${def}`;
+  rRing(i,o,t);
+
+  // phase kcal note
+  const pk=getPlanKcal();
+  if($('phase-kcal-note'))$('phase-kcal-note').textContent=`現在フェーズの目標: ${pk}kcal`;
+  if($('htgt-note'))$('htgt-note').textContent=`フェーズ目標: ${pk}kcal`;
+  $('hbmr').innerHTML=`${bmr()}<small>kcal</small>`;
+  if($('htdee'))$('htdee').innerHTML=`${tdee()}<small>kcal</small>`;
+  $('htgt').innerHTML=`${t}<small>kcal</small>`;
+
+  // cumulative deficit
+  const cum=cumDeficit();
+  const goalDef=17*7700; // 17kg×7700kcal
+  const defPct=Math.min(100,(cum/goalDef*100)).toFixed(0);
+  if($('h-cum-def'))$('h-cum-def').textContent=cum.toLocaleString()+' kcal';
+  if($('h-def-fill'))$('h-def-fill').style.width=defPct+'%';
+  if($('h-def-goal'))$('h-def-goal').textContent=`目標: ${(goalDef/1000).toFixed(0)}k kcal`;
+
+  // weight chart
+  rWC(7);
+  document.querySelectorAll('.ptb').forEach((b,i)=>b.classList.toggle('on',i===0));
+
+  // weight history with edit/delete
+  const rc=[...S.weights].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  $('whist').innerHTML=rc.length?rc.map(w=>`
+    <div class="hi">
+      <span style="color:var(--tx2);font-weight:500">${fD(w.date)}</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-weight:700">${w.value.toFixed(1)} kg</span>
+        <div class="hi-btns">
+          <button class="hi-btn hi-edit" onclick="editW('${w.date}',${w.value})">編集</button>
+          <button class="hi-btn hi-del" onclick="delW('${w.date}')">削除</button>
+        </div>
+      </div>
+    </div>`).join(''):'<div class="empty"><div class="ei">📋</div>記録なし</div>';
+
+  rCal();
+}
+function rRing(i,o,t){
+  const def=S.deficit||500;
+  const opts={cutout:'76%',responsive:false,plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{duration:500}};
+  // Ring1: 摂取 vs 目標摂取
+  if(cR1)cR1.destroy();
+  cR1=new Chart($('cring1').getContext('2d'),{type:'doughnut',data:{datasets:[{data:[Math.min(i,t),Math.max(0,t-i)],backgroundColor:['#E05A30','#E6E0D6'],borderWidth:0,borderRadius:4}]},options:opts});
+  // Ring2: 消費(運動) vs 目標赤字
+  if(cR2)cR2.destroy();
+  cR2=new Chart($('cring2').getContext('2d'),{type:'doughnut',data:{datasets:[{data:[Math.min(o,def*1.5),Math.max(0,def-o)],backgroundColor:['#1FA568','#E6E0D6'],borderWidth:0,borderRadius:4}]},options:opts});
+  // Ring3: 収支 = (目標摂取 - 実摂取) + 運動消費 → 目標赤字500kcalを目指す
+  const balance=(t-i)+o; // プラスなら赤字（良い）、マイナスなら黒字（食べ過ぎ）
+  const balColor=balance>=0?'#1FA568':'#E05A30';
+  const balRing=balance>=0?Math.min(balance,def*2):0;
+  if($('ctot')){$('ctot').textContent=(balance>=0?'−':'+')+(Math.abs(balance));$('ctot').style.color=balColor;}
+  if($('cpct'))$('cpct').textContent=`目標 −${def}`;
+  if(cR3)cR3.destroy();
+  cR3=new Chart($('cring3').getContext('2d'),{type:'doughnut',data:{datasets:[{data:[balRing,Math.max(0,def*2-balRing)],backgroundColor:[balColor,'#E6E0D6'],borderWidth:0,borderRadius:4}]},options:opts});
+}
+function editW(date,val){
+  const nv=parseFloat(prompt(`${fD(date)}\n現在: ${val}kg\n新しい体重を入力してください:`,val));
+  if(!nv||isNaN(nv))return;
+  const idx=S.weights.findIndex(w=>w.date===date);
+  if(idx>=0){S.weights[idx].value=nv;sv();rHome();toast('体重を更新しました ✏️');}
+}
+function delW(date){
+  if(!confirm(`${fD(date)}の体重記録を削除しますか？`))return;
+  S.weights=S.weights.filter(w=>w.date!==date);sv();rHome();toast('削除しました 🗑');
+}
+function recW(){const v=parseFloat($('hwi').value);if(!v)return;const d=td();S.weights=S.weights.filter(w=>w.date!==d);S.weights.push({date:d,value:v});S.weights.sort((a,b)=>a.date.localeCompare(b.date));$('hwi').value='';sv();rHome();toast('体重を記録しました ⚖️');}
+function rWC(d){const ctx=$('wchart').getContext('2d');if(wC)wC.destroy();let data=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));if(d<999){const c=new Date(new Date().getTime()+9*3600000);c.setDate(c.getDate()-d);const cs=c.toISOString().split('T')[0];data=data.filter(x=>x.date>=cs);}if(!data.length)data=[{date:td(),value:S.startWeight}];wC=new Chart(ctx,{type:'line',data:{labels:data.map(x=>{const d=new Date(x.date);return`${d.getMonth()+1}/${d.getDate()}`;}),datasets:[{label:'体重',data:data.map(x=>x.value),borderColor:'#E05A30',backgroundColor:'rgba(224,90,48,.06)',borderWidth:2.5,fill:true,tension:.35,pointBackgroundColor:'#E05A30',pointRadius:3,pointHoverRadius:5},{label:'目標',data:new Array(data.length).fill(S.goalWeight),borderColor:'#1FA568',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1B1918',cornerRadius:8,padding:8,callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(1)+'kg'}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#9B938C'}},y:{grid:{color:'#F0ECE4'},ticks:{font:{size:10},color:'#9B938C',callback:v=>v+'kg'}}},animation:{duration:500}}});}
+function sP(d,b){document.querySelectorAll('.ptb').forEach(x=>x.classList.remove('on'));b.classList.add('on');rWC(d);}
+
+// CALENDAR
+function rCal(){const y=calM.getFullYear(),m=calM.getMonth();$('cal-title').textContent=`${y}年${m+1}月`;const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),dw=['日','月','火','水','木','金','土'],today=td();let h=dw.map(d=>`<div class="cal-dow">${d}</div>`).join('');for(let i=0;i<first;i++)h+=`<div class="cal-day empty"></div>`;for(let d=1;d<=last;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,hF=S.foods.some(f=>f.date===ds),hE=S.exercises.some(e=>e.date===ds),hG=S.gymSets.some(g=>g.date===ds),hP=!!PLAN_SCHEDULE[ds];let dots='';if(hF||hE||hG||hP){dots='<div class="cal-dots">';if(hF)dots+='<div class="cal-dot food"></div>';if(hE)dots+='<div class="cal-dot ex"></div>';if(hG)dots+='<div class="cal-dot gym"></div>';if(hP)dots+='<div class="cal-dot plan"></div>';dots+='</div>';}const isSelected=(VD&&VD.f===ds&&ds!==today);
+h+=`<div class="cal-day${ds===today?' today':isSelected?' selected':''}" onclick="calDayClick('${ds}')">${d}${dots}</div>`;}$('cal-grid').innerHTML=h;}
+function calDayClick(ds){
+  showDayPlan(ds);
+  // カレンダーの選択状態を更新
+  document.querySelectorAll('.cal-day.selected').forEach(el=>el.classList.remove('selected'));
+  rCal(); // 再描画して selected クラスを反映
+}
+function calShift(d){calM.setMonth(calM.getMonth()+d);rCal();}
+function rECal(){const y=ecM.getFullYear(),m=ecM.getMonth();$('ecal-title').textContent=`${y}年${m+1}月`;const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),dw=['日','月','火','水','木','金','土'],today=td();let h=dw.map(d=>`<div class="cal-dow">${d}</div>`).join('');for(let i=0;i<first;i++)h+=`<div class="cal-day empty"></div>`;for(let d=1;d<=last;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,hE=S.exercises.some(e=>e.date===ds),hG=S.gymSets.some(g=>g.date===ds);let dots='';if(hE||hG){dots='<div class="cal-dots">';if(hE)dots+='<div class="cal-dot ex"></div>';if(hG)dots+='<div class="cal-dot gym"></div>';dots+='</div>';}h+=`<div class="cal-day${ds===today?' today':''}" onclick="jumpED('${ds}')">${d}${dots}</div>`;}$('ecal-grid').innerHTML=h;}
+function ecS(d){ecM.setMonth(ecM.getMonth()+d);rECal();}
+function jumpED(ds){VD.e=ds;rEx();}
+
+// FOOD
+const ML=[{k:'朝食',i:'🌅'},{k:'昼食',i:'☀️'},{k:'夕食',i:'🌙'},{k:'間食',i:'🍪'},{k:'飲み会',i:'🍻'}];
+function rFood(){const d=VD.f;$('fdl').textContent=d===td()?'今日':fD(d);const items=S.foods.filter(f=>f.date===d),t=tgt(),total=items.reduce((s,f)=>s+f.cal,0);$('ftot').textContent=total;$('ftgt').textContent=t;$('frem').textContent=Math.max(0,t-total);let html='';ML.forEach(m=>{const mi=items.filter(f=>f.meal===m.k);if(!mi.length)return;html+=`<div class="meal-section"><div class="meal-header"><span>${m.i}</span>${m.k}<span class="mh-cal">${mi.reduce((s,f)=>s+f.cal,0)} kcal</span></div>`;mi.forEach(f=>{html+=`<div class="li"><div class="ll"><div class="le" style="background:var(--acL)">${f.emoji}</div><div><div class="ln">${f.name}</div></div></div><div class="lr"><span class="lk in">+${f.cal}</span><button class="db" onclick="delF(${f.id})">✕</button></div></div>`;});html+=`</div>`;});const unc=items.filter(f=>!f.meal);if(unc.length){html+=`<div class="meal-section"><div class="meal-header"><span>🍽</span>その他</div>`;unc.forEach(f=>{html+=`<div class="li"><div class="ll"><div class="le" style="background:var(--acL)">${f.emoji}</div><div><div class="ln">${f.name}</div></div></div><div class="lr"><span class="lk in">+${f.cal}</span><button class="db" onclick="delF(${f.id})">✕</button></div></div>`;});html+=`</div>`;}if(!items.length)html='<div class="empty"><div class="ei">🍽</div>記録なし</div>';$('flog').innerHTML=html;rPG();rPM();}
+function setMC(c,b){curMeal=c;document.querySelectorAll('#meal-tabs .stb').forEach(x=>x.classList.remove('on'));b.classList.add('on');}
+function sft(t,b){document.querySelectorAll('#pg-food > .st .stb').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('ft-rec').style.display=t==='rec'?'block':'none';$('ft-pre').style.display=t==='pre'?'block':'none';$('ft-mng').style.display=t==='mng'?'block':'none';}
+function addF(){const e=$('fe').value,n=$('fn').value.trim(),c=parseInt($('fc').value);if(!n||!c)return;S.foods.push({id:Date.now(),emoji:e,name:n,cal:c,date:VD.f,meal:curMeal});$('fn').value='';$('fc').value='';sv();rFood();rHome();toast(`${curMeal}に追加`);}
+function delF(id){S.foods=S.foods.filter(f=>f.id!==id);sv();rFood();rHome();}
+const PRESET_CATS={
+  sake:['ビール','ハイボール','焼酎','テキーラ','酒','飲み'],
+  fish:['鮭','サバ','刺身','まぐろ','サーモン','ぶり','たい','いか','あじ','えび','ほたて','たこ','はまち','ひらめ','魚','鮭フレーク'],
+  protein:['プロテイン','卵','納豆','鶏','豆腐','ヨーグルト','チーズ','枝豆','牛','豚','アーモンド'],
+  veggie:['野菜','キャベツ','ブロッコリー','にんじん','もやし','ほうれん草','サラダ','蒸し','とうもろこし'],
+  meal:['ご飯','玄米','蕎麦','パスタ','オートミール','バナナ','カレー','ラーメン','サンドイッチ']
+};
+let curPresetCat='all',curPresetSearch='';
+function filterPreset(cat,el){
+  curPresetCat=cat;curPresetSearch='';
+  const si=document.getElementById('preset-search');if(si)si.value='';
+  document.querySelectorAll('#ft-pre .stb').forEach(b=>b.classList.remove('on'));
+  if(el)el.classList.add('on');
+  rPG();
+}
+function searchPreset(q){curPresetSearch=q.toLowerCase();rPG();}
+function rPG(){
+  let items=S.presets.map((p,i)=>({...p,i}));
+  if(curPresetSearch){items=items.filter(p=>p.n.toLowerCase().includes(curPresetSearch)||p.e.includes(curPresetSearch));}
+  else if(curPresetCat!=='all'){
+    const keys=PRESET_CATS[curPresetCat]||[];
+    items=items.filter(p=>keys.some(k=>p.n.includes(k)));
+  }
+  document.getElementById('pgrid').innerHTML=items.length
+    ?items.map(p=>`<div class="pi" onclick="useP(${p.i})"><span class="pe">${p.e}</span><span class="pn">${p.n}</span><span class="pk">${p.c} kcal</span></div>`).join('')
+    :'<div class="empty" style="grid-column:span 3"><div class="ei">🔍</div>見つかりません</div>';
+}
+function useP(i){const p=S.presets[i];S.foods.push({id:Date.now(),emoji:p.e,name:p.n,cal:p.c,date:VD.f,meal:curMeal});sv();rFood();rHome();toast(`${p.n}を${curMeal}に追加`);}
+function rPM(){$('pmng').innerHTML=S.presets.map((p,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bdL);"><span style="font-size:18px">${p.e}</span><div style="flex:1"><div style="font-weight:500;font-size:13px">${p.n}</div><div style="font-size:11px;color:var(--tx3)">${p.c} kcal</div></div><button class="db" onclick="delP(${i})">✕</button></div>`).join('');}
+function addP(){const e=$('pme').value,n=$('pmn').value.trim(),c=parseInt($('pmc').value);if(!n||!c)return;S.presets.push({e,n,c});$('pmn').value='';$('pmc').value='';sv();rFood();toast('プリセット登録 ⭐');}
+function delP(i){S.presets.splice(i,1);sv();rFood();}
+
+// EXERCISE
+function rEx(){const d=VD.e;$('edl').textContent=d===td()?'今日':fD(d);const cs=S.exercises.filter(e=>e.date===d);const gymCal=S.gymSets.filter(g=>g.date===d&&g.cal).reduce((s,g)=>s+(g.cal||0),0);$('etot').textContent=cs.reduce((s,e)=>s+e.cal,0)+gymCal;$('etm').textContent=cs.reduce((s,e)=>s+(e.min||0),0);$('clog').innerHTML=cs.length?cs.map(e=>`<div class="li"><div class="ll"><div class="le" style="background:var(--gnL)">${e.emoji}</div><div><div class="ln">${e.name}</div><div class="ld">${e.min?e.min+'分':''}</div></div></div><div class="lr"><span class="lk out">−${e.cal}</span><button class="db" onclick="delE(${e.id})">✕</button></div></div>`).join(''):'<div class="empty"><div class="ei">🏃</div>記録なし</div>';const gs=S.gymSets.filter(g=>g.date===d);if(!gs.length){$('glog').innerHTML='<div class="empty"><div class="ei">🏋️</div>記録なし</div>';}else{const bp={};gs.forEach(g=>{if(!bp[g.part])bp[g.part]=[];bp[g.part].push(g);});let h='';for(const p in bp){h+=`<div style="font-size:12px;font-weight:600;color:var(--tx2);margin:8px 0 4px;">${p}</div>`;bp[p].forEach((g,i)=>{h+=`<div class="gs"><span class="gn">${i+1}</span><span class="gi">${g.name}</span><span class="gw">${g.kg}kg×${g.reps}回×${g.sets}set${g.cal?'　<b style="color:var(--pu);">'+g.cal+'kcal</b>':''}</span><button class="db" onclick="delG(${g.id})">✕</button></div>`;});}$('glog').innerHTML=h;}rECal();}
+function setET(t,b){document.querySelectorAll('#pg-ex .st .stb').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('et-cardio').style.display=t==='cardio'?'block':'none';$('et-gym').style.display=t==='gym'?'block':'none';}
+function addC(){const e=$('ce').value,n=$('cn').value.trim(),c=parseInt($('cc').value),m=parseInt($('cm').value)||0;if(!n||!c)return;S.exercises.push({id:Date.now(),emoji:e,name:n,cal:c,min:m,date:VD.e});$('cn').value='';$('cc').value='';$('cm').value='';sv();rEx();rHome();toast('運動を追加 🏃');}
+function delE(id){S.exercises=S.exercises.filter(e=>e.id!==id);sv();rEx();rHome();}
+function addG(){
+  if(!curGymEx){toast('種目を選択してください');return;}
+  const part=curGymPart,n=curGymEx;
+  const kg=parseFloat($('gkg').value)||0;
+  const reps=parseInt($('grp').value)||0;
+  const sets=parseInt($('gst').value)||1;
+  const cal=calcGymCal();
+  S.gymSets.push({id:Date.now(),part,name:n,kg,reps,sets,cal,date:VD.e});
+  $('gkg').value='';$('grp').value='';$('gst').value='3';
+  curGymEx=null;
+  document.querySelectorAll('.gym-ex-btn').forEach(b=>b.classList.remove('on'));
+  updateGymCalPreview();
+  sv();rEx();rHome();toast(`${part} ${n} ${cal}kcal 追加 💪`);
+}
+function delG(id){S.gymSets=S.gymSets.filter(g=>g.id!==id);sv();rEx();rHome();}
+
+// SETTINGS
+function ldSt(){$('sn').value=S.name;$('sgd').value=S.gender;$('sa').value=S.age;$('sh').value=S.height;$('sac').value=S.activity;$('ssw').value=S.startWeight;$('sgw').value=S.goalWeight;$('sdl').value=S.deadline;$('sdef').value=S.deficit;}
+function saveSt(){S.name=$('sn').value.trim()||S.name;S.gender=$('sgd').value;S.age=parseInt($('sa').value)||S.age;S.height=parseFloat($('sh').value)||S.height;S.activity=parseFloat($('sac').value);S.startWeight=parseFloat($('ssw').value)||S.startWeight;S.goalWeight=parseFloat($('sgw').value)||S.goalWeight;S.deadline=$('sdl').value||S.deadline;S.deficit=parseInt($('sdef').value);sv();toast('保存しました ✅');}
+
+// CSV / EXPORT
+function dlFile(c,fn){const b=new Blob(['\uFEFF'+c],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();}
+function csvF(){let c='日付,時間帯,絵文字,料理名,kcal\n';[...S.foods].sort((a,b)=>a.date.localeCompare(b.date)).forEach(f=>{c+=`${f.date},${f.meal||'その他'},${f.emoji},${f.name},${f.cal}\n`;});dlFile(c,'lean_food_'+td()+'.csv');toast('食事CSV出力');}
+function csvE(){let c='日付,絵文字,運動名,kcal,分\n';[...S.exercises].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{c+=`${e.date},${e.emoji},${e.name},${e.cal},${e.min||0}\n`;});dlFile(c,'lean_exercise_'+td()+'.csv');toast('運動CSV出力');}
+function csvG(){let c='日付,部位,種目,kg,回数,set\n';[...S.gymSets].sort((a,b)=>a.date.localeCompare(b.date)).forEach(g=>{c+=`${g.date},${g.part},${g.name},${g.kg},${g.reps},${g.sets}\n`;});dlFile(c,'lean_gym_'+td()+'.csv');toast('ジムCSV出力');}
+function expJ(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lean_'+td()+'.json';a.click();toast('エクスポート完了 📤');}
+function impJ(){$('impFile').click();}
+function doImp(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(e){try{S=JSON.parse(e.target.result);S.presets=S.presets||[];S.gymSets=S.gymSets||[];S.deficit=S.deficit||500;sv();rHome();toast('インポート完了 📥');}catch(e){alert('無効なファイル');}};r.readAsText(f);}
+function resetAll(){if(!confirm('すべて削除しますか？'))return;try{localStorage.removeItem(K);}catch(e){}location.reload();}
+
+// ===== PLAN =====
+const PLAN_SCHEDULE={
+'2026-05-11':'🏃 スタート日！朝9:00 Easy ラン 5km（5:45/km）\n体重78kg・ウエスト計測・記念写真を撮る！今日からが変わる113日間のはじまり。',
+'2026-05-12':'朝6:45 Easy ラン 5km（5:30/km）（〜7:20）\n夜21:30 ジム 上半身＋体幹＋スクワット\n　│ ダンベルプレス12kg×12回×3 ／ ダンベルロウ12kg×12回×3 ／ サイドレイズ5kg×15回×3 ／ スクワット10kg×15回×3 ／ プランク45秒×3 ／ クランチ20回×3',
+'2026-05-13':'朝6:45 Easy ラン 5km（5:30/km）（〜7:20）\n夜フリー（回復日）ストレッチのみ推奨。翌水曜のジムに向けて体を休める。',
+'2026-05-14':'朝6:45 Easy ラン 5km（5:30/km）（〜7:20）\n夜21:30 ジム 上半身＋腹筋（脚なし）※翌日インターバルのため\n　│ ダンベルプレス12kg×12回×3 ／ ダンベルロウ12kg×12回×3 ／ サイドレイズ5kg×12回×3 ／ クランチ20回×3 ／ レッグレイズ15回×3 ／ プランク45秒×3',
+'2026-05-15':'朝6:45 インターバル 1km×4本（jog2分レスト）計7km相当（4:30〜4:40/km）\n夜22:00 銭湯🛁',
+'2026-05-16':'完全休養 🛌\n体・脳のリセット日。木曜のインターバル疲労を完全に抜く。夜は早めに就寝（22時目標）。',
+'2026-05-17':'朝9:00 テンポ走 6km（5:00〜5:10/km）\n終了後ポストラン食。週1のランニングを順調に消化！',
+'2026-05-18':'朝6:45 Easy ラン 5km（5:30/km）\n夜：会食🍽️ → ジムはスキップ。刺し身・焼き魚・枝豆を選ぼう。お酒はハイボール・焼酎ソーダ。締め飯は回避！',
+'2026-05-19':'朝6:45 Easy ラン 4km（軽め 5:45/km）\n夜：会食🍽️ 回復日。今日は体を休めることを優先。',
+'2026-05-20':'朝6:45 Easy ラン 5km（5:30/km）\n夜：会食🍽️ → ジムはスキップ。飲み会3連続の最終日。翌日から仕切り直し！',
+'2026-05-21':'🛌 完全休養（特別全休）\nインターバル・銭湯ともスキップ。3日の会食を乗り越えた後の回復日。ゆっくり休もう。',
+'2026-05-22':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-05-23':'朝9:00 テンポ走 8km（4:50/km）★今週の主役！\n会食週でもこの1本は外さない！終了後ポストラン食でしっかり回復。',
+'2026-05-24':'朝9:00 Easy ラン 5km or ジム（軽め）\n夜：飲み会🍺。昼食でタンパク質を先取りしておこう（L1 or L2）。',
+'2026-05-25':'朝6:45 Easy ラン 5km（5:20/km）（〜7:20）\n夜21:30 ジム 上半身＋体幹＋スクワット\n　│ ダンベルプレス12kg×12回×3 ／ ダンベルロウ12kg×12回×3 ／ サイドレイズ5kg×15回×3 ／ スクワット10kg×15回×3 ／ プランク45秒×3 ／ クランチ20回×3',
+'2026-05-26':'朝6:45 Easy ラン 5km（5:20/km）（〜7:20）\n夜フリー（回復日）ストレッチのみ推奨。',
+'2026-05-27':'朝6:45 軽めラン 3km（5:30/km）\nランチ&夜飲み🍺のためジムスキップ。朝3km走るだけで十分！飲み会では刺し身・焼き鳥塩中心に。',
+'2026-05-28':'朝6:45 インターバル 1km×5本（jog2分レスト）計8km相当（4:20/km）\n夜22:00 銭湯🛁',
+'2026-05-29':'完全休養 🛌\n体・脳のリセット日。木曜のインターバル疲労を完全に抜く。夜は早めに就寝（22時目標）。',
+'2026-05-30':'朝9:00 テンポ走 8km（4:45〜4:50/km）\n先週より10秒/km速い。終了後しっかり食べて回復。',
+'2026-05-31':'朝9:00 ジム 全身 or Easy ラン 5km\n📊 5月チェック：体重75.5kg目安・ウエスト確認・写真記録。',
+'2026-06-01':'朝6:45 Easy ラン 5km（5:15/km）（〜7:20）\n夜21:30 ジム 上半身＋体幹＋スクワット\n　│ ダンベルプレス14kg×12回×3 ／ ダンベルロウ14kg×12回×3 ／ サイドレイズ6kg×15回×3 ／ スクワット12kg×15回×3 ／ プランク45秒×3 ／ クランチ20回×3',
+'2026-06-02':'朝6:45 Easy ラン 5km（5:15/km）（〜7:20）\n夜フリー（回復日）ストレッチのみ推奨。',
+'2026-06-03':'朝6:45 Easy ラン 5km（5:15/km）（〜7:20）\n夜21:30 ジム 上半身＋腹筋（脚なし）※翌日インターバルのため\n　│ ダンベルプレス14kg×12回×3 ／ ダンベルロウ14kg×12回×3 ／ サイドレイズ6kg×12回×3 ／ クランチ20回×3 ／ レッグレイズ15回×3 ／ プランク45秒×3',
+'2026-06-04':'朝6:45 インターバル 1km×6本（jog2分レスト）計10km相当（4:15〜4:20/km）★ピーク練習\n夜22:00 銭湯🛁',
+'2026-06-05':'完全休養 🛌\n体・脳のリセット日。木曜のインターバル疲労を完全に抜く。夜は早めに就寝（22時目標）。',
+'2026-06-06':'朝9:00 レースペース試走 8km（4:35〜4:40/km）\n本番ペースの感覚を確認！6/14レースまで2週間。',
+'2026-06-07':'朝9:00 Easy ラン 5km or ジム（軽め）',
+'2026-06-08':'朝6:45 テーパー Easy ラン 4km（軽め）\nジムはスキップ。体を温める程度。足を残すことが最優先。',
+'2026-06-09':'朝6:45 テーパー Easy ラン 3km\n軽くて短い。体を動かす程度。疲れを抜くことが目的。',
+'2026-06-10':'朝6:45 テーパー Easy ラン 3km\nジムはスキップ。体の調子を確認。',
+'2026-06-11':'朝6:45 インターバル 1km×3本のみ（感覚確認）\n夜22:00 銭湯🛁（レース前の最終回復）',
+'2026-06-12':'🍺 飲み会（レース2日前）\n運動なし！1〜2杯まで厳守。水をたくさん飲む。22時就寝厳守！明後日のレースを大事に。',
+'2026-06-13':'朝 ジョグ 2〜3kmのみ（足を温める程度）\n🍝 夕食：炭水化物多め（カーボローディング）。脂っこいもの・アルコール不可！明日がレース本番！',
+'2026-06-14':'🏃🔥 10kmレース本番！\nTARGET：4:30/km = 45分00秒\n🍌 当日朝食：バナナ＋おにぎり2個（レース2時間前）。消化の良いものだけ。\n全力で！113日分の積み上げを信じて走り切ろう！',
+'2026-06-15':'🎉 レース翌日 & 朝から飲む🍺\n完全休養。体の回復最優先。レース完走おめでとう！今日はゆっくり休んで。',
+'2026-06-16':'朝 Easy ラン 5km（5:30/km ゆっくりリカバリー）\n夜フリー。筋肉痛があっても軽いランで血流を促すのが効果的。',
+'2026-06-17':'朝 Easy ラン 5km（5:30/km リカバリー）\n夜21:30 ジム 上半身＋腹筋（軽め・回復優先）',
+'2026-06-18':'朝 Easy ラン 5km（5:30/km）\n夜22:00 銭湯🛁（レース後の筋肉を完全回復）',
+'2026-06-19':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-06-20':'朝9:00 ランニング 8km（5:00/km 楽なペース）\nF2開始！ランのペースを上げていく準備週。',
+'2026-06-21':'昼から飲む🍺\n朝 ジョグ 3kmのみ。飲み会まで軽い食事。楽しんで！',
+'2026-06-22':'朝6:45 Easy ラン 5km（5:00/km）\n夜21:30 ジム F2メニュー開始\n　│ ダンベルプレス15kg×10回×4 ／ インクラインプレス13kg×12回×3 ／ ダンベルロウ17kg×10回×4 ／ スクワット14kg×12回×4 ／ プランク60秒×3 ／ クランチ25回×3',
+'2026-06-23':'朝6:45 Easy ラン 5km（5:00/km）\n夜フリー（回復日）',
+'2026-06-24':'朝6:45 Easy ラン 5km（5:00/km）\n夜21:30 ジム 上半身＋腹筋（F2強化）',
+'2026-06-25':'朝6:45 インターバル 1km×5本（4:10/km）\n夜22:00 銭湯🛁',
+'2026-06-26':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-06-27':'朝9:00 ランニング 10km（5:00/km）\nF2最初のロング走！',
+'2026-06-28':'朝9:00 ジム 全身（F2メニュー）',
+'2026-06-29':'朝6:45 Easy ラン 5km（5:00/km）\n夜21:30 ジム 上半身＋体幹＋スクワット（F2）',
+'2026-06-30':'朝6:45 Easy ラン 5km（5:00/km）\n📊 6月チェック：体重73.5kg目安・ウエスト測定・写真記録！',
+'2026-07-01':'朝6:45 Easy ラン 5km（4:55/km）\n夜21:30 ジム 上半身＋腹筋（脚なし）',
+'2026-07-02':'朝6:45 インターバル 1km×5本（4:10/km）\n夜22:00 銭湯🛁',
+'2026-07-03':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-07-04':'朝9:00 ランニング 10km（4:55/km）',
+'2026-07-05':'朝9:00 ジム 全身',
+'2026-07-06':'朝6:45 Easy ラン 5km（4:55/km）\n夜21:30 ジム 上半身＋体幹＋スクワット（重量増：スクワット16kg）',
+'2026-07-07':'朝6:45 Easy ラン 5km（4:55/km）\n夜フリー（回復日）',
+'2026-07-08':'朝6:45 Easy ラン 5km（4:55/km）\n夜21:30 ジム 上半身＋腹筋（重量増）',
+'2026-07-09':'朝6:45 インターバル 1km×6本（4:05/km）★強度アップ\n夜22:00 銭湯🛁',
+'2026-07-10':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-07-11':'朝9:00 ランニング 10km（4:50/km）',
+'2026-07-12':'朝9:00 ジム 全身（ダンベルプレス17kg・スクワット16kg）',
+'2026-07-13':'朝6:45 Easy ラン 5km（4:55/km）\n夜21:30 ジム 上半身＋体幹＋スクワット',
+'2026-07-14':'朝6:45 Easy ラン 5km（4:55/km）\n夜フリー（回復日）',
+'2026-07-15':'朝6:45 Easy ラン 5km（4:55/km）\n夜21:30 ジム 上半身＋腹筋',
+'2026-07-16':'朝6:45 インターバル：400mスプリント→200mウォーク×10本\n夜22:00 銭湯🛁',
+'2026-07-17':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-07-18':'朝9:00 ランニング 10km（4:50/km）',
+'2026-07-19':'朝9:00 ジム 全身（F2後半：ルーマニアンデッドリフト12kg追加）',
+'2026-07-20':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋体幹＋スクワット（重量増：スクワット18kg）',
+'2026-07-21':'朝6:45 Easy ラン 5km（4:50/km）\n夜フリー（回復日）',
+'2026-07-22':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋腹筋＋ロシアンツイスト',
+'2026-07-23':'朝6:45 インターバル：400mスプリント→200mウォーク×10本（ペースアップ）\n夜22:00 銭湯🛁',
+'2026-07-24':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-07-25':'朝9:00 ランニング 10km（4:45/km）',
+'2026-07-26':'朝9:00 ジム 全身',
+'2026-07-27':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋体幹＋スクワット',
+'2026-07-28':'朝6:45 Easy ラン 5km（4:50/km）\n夜フリー（回復日）',
+'2026-07-29':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋腹筋',
+'2026-07-30':'朝6:45 インターバル走 ＋ 銭湯🛁',
+'2026-07-31':'完全休養\n📊 7月チェック：体重71.5kg目安・腹筋うっすら確認・ウエスト・写真記録！\nF2完了！よく頑張りました。明日からF3スタート！',
+'2026-08-01':'🚀 F3スタート！\n朝9:00 ランニング 8km（4:45/km）\n目標1,700kcal/日。腹筋完成フェーズ！',
+'2026-08-02':'朝9:00 ジム 全身（F3仕上げメニュー：高回数・体幹強化）\n　│ ダンベルプレス15〜18kg×15回×4 ／ スクワット14〜18kg×15回×4 ／ プランク60秒×3 ／ クランチ25回×3 ／ ロシアンツイスト25回×3',
+'2026-08-03':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋体幹＋スクワット（F3・高回数）',
+'2026-08-04':'朝6:45 Easy ラン 5km（4:50/km）\n夜フリー（回復日）',
+'2026-08-05':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋腹筋25分（毎回必須）',
+'2026-08-06':'朝6:45 インターバル（400mスプリント→200mウォーク×12本）\n夜22:00 銭湯🛁',
+'2026-08-07':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-08-08':'朝9:00 ランニング 10km（4:40/km）\nF3ランニング強度UP！',
+'2026-08-09':'朝9:00 ジム 全身（F3）',
+'2026-08-10':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋体幹＋スクワット',
+'2026-08-11':'朝6:45 Easy ラン 5km（4:50/km）\n夜フリー（回復日）',
+'2026-08-12':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋腹筋',
+'2026-08-13':'朝6:45 インターバル走\n夜22:00 銭湯🛁',
+'2026-08-14':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-08-15':'朝9:00 ランニング 10km（4:40/km）\n🎉 今日はチートデイ！TDEE 2,300kcalまでOK。好きなものを食べて代謝をリセット。翌日から通常に戻す。',
+'2026-08-16':'朝9:00 ジム 全身',
+'2026-08-17':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋体幹＋スクワット（F3後半：仕上げ）',
+'2026-08-18':'朝6:45 Easy ラン 5km（4:50/km）\n夜フリー（回復日）',
+'2026-08-19':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋腹筋25分（クランチ＋レッグレイズ＋ロシアンツイスト）',
+'2026-08-20':'朝6:45 インターバル走（強度MAX）\n夜22:00 銭湯🛁',
+'2026-08-21':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-08-22':'朝9:00 ランニング 10km（4:35/km）',
+'2026-08-23':'朝9:00 ジム 全身',
+'2026-08-24':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋体幹（最終仕上げ）',
+'2026-08-25':'朝6:45 Easy ラン 5km（4:50/km）\n夜フリー（回復日）',
+'2026-08-26':'朝6:45 Easy ラン 5km（4:50/km）\n夜21:30 ジム 上半身＋腹筋（最終仕上げ）',
+'2026-08-27':'朝6:45 インターバル走（最後の高強度練習）\n夜22:00 銭湯🛁',
+'2026-08-28':'完全休養 🛌\n体・脳のリセット日。夜は早めに就寝（22時目標）。',
+'2026-08-29':'朝9:00 ランニング 10km（4:30/km）ゴールペース最終確認！',
+'2026-08-30':'朝9:00 ジム（軽め・回復）\n明日がゴールデイ！体重・体脂肪の最終測定準備。',
+'2026-08-31':'朝6:45 Easy ラン 5km（体をほぐす）\nいよいよ明日でゴール！今日は軽く動いて体の状態を整える。',
+'2026-09-01':'🎯 GOAL DAY！\n体重67.0kg・体脂肪率約13%・腹筋可視化！\n📸 写真記録・ウエスト測定・体重計測！\n113日間お疲れ様でした！！',
+};
+const PLAN_START_DATE='2026-05-11';
+const PLAN_END_DATE='2026-09-01';
+const PLAN_TOTAL_DAYS=113;
+const PK='lean_plan_checks_v1';
+let planChecks={};
+try{planChecks=JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){}
+function savePlanChecks(){try{localStorage.setItem(PK,JSON.stringify(planChecks));}catch(e){}}
+
+const PHASES=[
+// =========================================================
+// F1: 5/11〜6/14 レース準備&筋肉再起動 78→75.5kg
+// =========================================================
+{id:1,label:'F1',name:'レース準備',period:'5/11〜6/14',goal:'78→75.5kg',
+ color:'linear-gradient(135deg,#E05A30,#C94A24)',tc:'#fff',
+ alert:{type:'warn',text:'⚠️ F1：1,900kcal。インターバル走を木曜朝に定着。ジム週3回（月夜・水夜・日朝）。水曜は脚なし（翌日インターバルのため）。6/14の10kmレース（4:30/km）がこのフェーズの最大目標！'},
+ weeks:[
+  {id:'w1',dates:'5/11（日）〜5/17（土）',title:'再起動ウィーク：習慣スタート',tag:'スタート',tagCls:'default',
+   training:[
+    {d:'5/11(日)',c:'Easy ラン 5km（5:45/km）。体重78kg・ウエスト計測・記念写真。113日間のスタート！'},
+    {d:'5/12(月) 朝+夜',c:'朝ラン Easy 5km（5:30/km）＋ 夜ジム：ダンベルプレス12kg×12回×3 ／ ダンベルロウ12kg×12回×3 ／ サイドレイズ5kg×15回×3 ／ スクワット10kg×15回×3 ／ プランク45秒×3'},
+    {d:'5/13(火) 朝のみ',c:'朝ラン Easy 5km（5:30/km）。夜フリー（回復日）。'},
+    {d:'5/14(水) 朝+夜',c:'朝ラン Easy 5km（5:30/km）＋ 夜ジム（脚なし）：ダンベルプレス12kg×12回×3 ／ ダンベルロウ12kg×12回×3 ／ サイドレイズ5kg×12回×3 ／ クランチ20回×3 ／ レッグレイズ15回×3'},
+    {d:'5/15(木) 朝+夜',c:'インターバル 1km×4本（jog2分レスト）計7km（4:30〜4:40/km）＋ 夜22:00 銭湯🛁'},
+    {d:'5/16(金)',c:'完全休養。木曜の疲れを抜く。早めに就寝（22時目標）。',rest:true},
+    {d:'5/17(土)',c:'テンポ走 6km（5:00〜5:10/km）。終了後ポストラン食（ご飯150g＋鮭）。'}
+   ],
+   meals:{kcal:'1,900kcal（P:150g F:55g C:200g）\nPFCバランス：P32% F26% C42%',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米150g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'580kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦100g乾＋蒸し鶏130g＋ゆで卵2個）',k:'650kcal / P:54g'},
+{l:'L3',t:'鮭フレーク玄米弁当（玄米150g＋鮭フレーク50g＋納豆＋ゆで卵）',k:'620kcal / P:44g'},
+{l:'L4',t:'サーモン丼（玄米150g＋刺し身サーモン150g＋アボカド½）',k:'630kcal / P:45g'},
+{l:'L5',t:'まぐろ納豆丼（玄米150g＋まぐろ赤身100g＋納豆＋オクラ）',k:'600kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'プロテインバー1本',k:'180kcal / P:20g'},
+{l:'代替②',t:'ゆで卵2個＋ギリシャヨーグルト',k:'246kcal / P:25g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜（キャベツ・ブロッコリー・人参）＋豆腐½＋味噌汁',k:'430kcal / P:55g'},
+{l:'D2',t:'刺し身盛合わせ（まぐろ・鮭・ハマチ200g）＋玄米100g＋味噌汁',k:'490kcal / P:43g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D5',t:'豚しゃぶ蒸籠セット（豚ロース150g＋白菜・もやし・えのき）＋豆腐½＋ポン酢',k:'400kcal / P:38g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜（キャベツ・人参・ブロッコリー・まいたけ）＋豆腐½＋ゆず塩',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ割。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['体重・ウエストを記録した','食事をアプリに記録した','木曜インターバル実施した','銭湯行った']},
+  {id:'w2',dates:'5/18（月）〜5/24（日）',title:'会食3連続＋全休ウィーク（調整）',tag:'イベント',tagCls:'yl',
+   training:[
+    {d:'5/18(月)',c:'朝ラン 5km ／ 会食のためジムスキップ。刺し身・焼き魚・枝豆。ハイボール。締め飯なし。'},
+    {d:'5/19(火)',c:'朝ラン 4km（軽め）／ 会食。回復優先。'},
+    {d:'5/20(水)',c:'朝ラン 5km ／ 会食のためジムスキップ。会食3連続の最終日。'},
+    {d:'5/21(木)',c:'完全全休。インターバル・銭湯ともスキップ。3日会食後の特別回復日。',rest:true},
+    {d:'5/22(金)',c:'完全休養。',rest:true},
+    {d:'5/23(土)',c:'テンポ走 8km（4:50/km）★今週の主役！終了後ポストラン食でしっかり回復。'},
+    {d:'5/24(日)',c:'朝ラン 5km or ジム（軽め）。夜：飲み会。昼食でタンパク質先取り（L1 or L2）。'}
+   ],
+   meals:{kcal:'1,900kcal（P:150g F:55g C:200g）\nPFCバランス：P32% F26% C42%',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米150g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'580kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦100g乾＋蒸し鶏130g＋ゆで卵2個）',k:'650kcal / P:54g'},
+{l:'L3',t:'鮭フレーク玄米弁当（玄米150g＋鮭フレーク50g＋納豆＋ゆで卵）',k:'620kcal / P:44g'},
+{l:'L4',t:'サーモン丼（玄米150g＋刺し身サーモン150g＋アボカド½）',k:'630kcal / P:45g'},
+{l:'L5',t:'まぐろ納豆丼（玄米150g＋まぐろ赤身100g＋納豆＋オクラ）',k:'600kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'プロテインバー1本',k:'180kcal / P:20g'},
+{l:'代替②',t:'ゆで卵2個＋ギリシャヨーグルト',k:'246kcal / P:25g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜（キャベツ・ブロッコリー・人参）＋豆腐½＋味噌汁',k:'430kcal / P:55g'},
+{l:'D2',t:'刺し身盛合わせ（まぐろ・鮭・ハマチ200g）＋玄米100g＋味噌汁',k:'490kcal / P:43g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D5',t:'豚しゃぶ蒸籠セット（豚ロース150g＋白菜・もやし・えのき）＋豆腐½＋ポン酢',k:'400kcal / P:38g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜（キャベツ・人参・ブロッコリー・まいたけ）＋豆腐½＋ゆず塩',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ割。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['会食3連続をハイボール・刺し身中心で乗り切った','5/23のテンポ走を実施した']},
+  {id:'w3',dates:'5/25（月）〜5/31（日）',title:'テンポ強化ウィーク',tag:'強化',tagCls:'bl',
+   training:[
+    {d:'5/25(月) 朝+夜',c:'朝ラン Easy 5km（5:20/km）＋ 夜ジム 上半身＋体幹＋スクワット'},
+    {d:'5/26(火) 朝のみ',c:'朝ラン Easy 5km（5:20/km）。夜フリー（回復日）。'},
+    {d:'5/27(水)',c:'朝ラン 3km（軽め）のみ。ランチ&夜飲みのためジムスキップ。'},
+    {d:'5/28(木) 朝+夜',c:'インターバル 1km×5本（4:20/km）計8km ＋ 夜22:00 銭湯🛁'},
+    {d:'5/29(金)',c:'完全休養。',rest:true},
+    {d:'5/30(土)',c:'テンポ走 8km（4:45〜4:50/km）。先週より10秒/km速い！'},
+    {d:'5/31(日)',c:'ジム or Easy ラン。5月チェック：体重75.5kg目安・写真記録。'}
+   ],
+   meals:{kcal:'1,900kcal（P:150g F:55g C:200g）\nPFCバランス：P32% F26% C42%',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米150g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'580kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦100g乾＋蒸し鶏130g＋ゆで卵2個）',k:'650kcal / P:54g'},
+{l:'L3',t:'鮭フレーク玄米弁当（玄米150g＋鮭フレーク50g＋納豆＋ゆで卵）',k:'620kcal / P:44g'},
+{l:'L4',t:'サーモン丼（玄米150g＋刺し身サーモン150g＋アボカド½）',k:'630kcal / P:45g'},
+{l:'L5',t:'まぐろ納豆丼（玄米150g＋まぐろ赤身100g＋納豆＋オクラ）',k:'600kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'プロテインバー1本',k:'180kcal / P:20g'},
+{l:'代替②',t:'ゆで卵2個＋ギリシャヨーグルト',k:'246kcal / P:25g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜（キャベツ・ブロッコリー・人参）＋豆腐½＋味噌汁',k:'430kcal / P:55g'},
+{l:'D2',t:'刺し身盛合わせ（まぐろ・鮭・ハマチ200g）＋玄米100g＋味噌汁',k:'490kcal / P:43g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D5',t:'豚しゃぶ蒸籠セット（豚ロース150g＋白菜・もやし・えのき）＋豆腐½＋ポン酢',k:'400kcal / P:38g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜（キャベツ・人参・ブロッコリー・まいたけ）＋豆腐½＋ゆず塩',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ割。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['インターバル 1km×5本完走した','5月チェック体重75.5kg目安を確認した']},
+  {id:'w4',dates:'6/1（月）〜6/7（日）',title:'ピーク練習ウィーク',tag:'ピーク',tagCls:'rd',
+   training:[
+    {d:'6/1(月) 朝+夜',c:'朝ラン Easy 5km（5:15/km）＋ 夜ジム（重量増：DB14kg）'},
+    {d:'6/2(火) 朝のみ',c:'朝ラン Easy 5km（5:15/km）。夜フリー。'},
+    {d:'6/3(水) 朝+夜',c:'朝ラン Easy 5km（5:15/km）＋ 夜ジム（脚なし）'},
+    {d:'6/4(木) 朝+夜',c:'インターバル 1km×6本（4:15〜4:20/km）★ピーク練習 ＋ 夜22:00 銭湯🛁'},
+    {d:'6/5(金)',c:'完全休養。',rest:true},
+    {d:'6/6(土)',c:'レースペース試走 8km（4:35〜4:40/km）。本番ペースの感覚確認！'},
+    {d:'6/7(日)',c:'Easy ラン or ジム（軽め）'}
+   ],
+   meals:{kcal:'1,900kcal（P:150g F:55g C:200g）\nPFCバランス：P32% F26% C42%',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米150g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'580kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦100g乾＋蒸し鶏130g＋ゆで卵2個）',k:'650kcal / P:54g'},
+{l:'L3',t:'鮭フレーク玄米弁当（玄米150g＋鮭フレーク50g＋納豆＋ゆで卵）',k:'620kcal / P:44g'},
+{l:'L4',t:'サーモン丼（玄米150g＋刺し身サーモン150g＋アボカド½）',k:'630kcal / P:45g'},
+{l:'L5',t:'まぐろ納豆丼（玄米150g＋まぐろ赤身100g＋納豆＋オクラ）',k:'600kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'プロテインバー1本',k:'180kcal / P:20g'},
+{l:'代替②',t:'ゆで卵2個＋ギリシャヨーグルト',k:'246kcal / P:25g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜（キャベツ・ブロッコリー・人参）＋豆腐½＋味噌汁',k:'430kcal / P:55g'},
+{l:'D2',t:'刺し身盛合わせ（まぐろ・鮭・ハマチ200g）＋玄米100g＋味噌汁',k:'490kcal / P:43g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D5',t:'豚しゃぶ蒸籠セット（豚ロース150g＋白菜・もやし・えのき）＋豆腐½＋ポン酢',k:'400kcal / P:38g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜（キャベツ・人参・ブロッコリー・まいたけ）＋豆腐½＋ゆず塩',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ割。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['インターバル 1km×6本完走した','試走8km（4:35〜4:40/km）完走した']},
+  {id:'w5',dates:'6/8（月）〜6/14（日）',title:'テーパー → 10kmレース本番🏃',tag:'レース',tagCls:'gn',
+   training:[
+    {d:'6/8(月)',c:'テーパー Easy ラン 4km（軽め）。ジムスキップ。足を残すことが最優先。'},
+    {d:'6/9(火)',c:'テーパー Easy ラン 3km。'},
+    {d:'6/10(水)',c:'テーパー Easy ラン 3km。ジムスキップ。'},
+    {d:'6/11(木)',c:'インターバル 1km×3本のみ（感覚確認）＋ 夜22:00 銭湯🛁（最終回復）'},
+    {d:'6/12(金)',c:'飲み会！運動なし。1〜2杯厳守。22時就寝厳守（レース2日前）！'},
+    {d:'6/13(土)',c:'ジョグ 2〜3kmのみ。夕食：ご飯多め（カーボローディング）。アルコール禁止！'},
+    {d:'6/14(日)',c:'🏃🔥 10kmレース本番！TARGET：4:30/km = 45:00\n朝食：バナナ＋おにぎり2個（レース2時間前）'}
+   ],
+   meals:{kcal:'1,900kcal（P:150g F:55g C:200g）\nPFCバランス：P32% F26% C42%',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米150g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'580kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦100g乾＋蒸し鶏130g＋ゆで卵2個）',k:'650kcal / P:54g'},
+{l:'L3',t:'鮭フレーク玄米弁当（玄米150g＋鮭フレーク50g＋納豆＋ゆで卵）',k:'620kcal / P:44g'},
+{l:'L4',t:'サーモン丼（玄米150g＋刺し身サーモン150g＋アボカド½）',k:'630kcal / P:45g'},
+{l:'L5',t:'まぐろ納豆丼（玄米150g＋まぐろ赤身100g＋納豆＋オクラ）',k:'600kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'プロテインバー1本',k:'180kcal / P:20g'},
+{l:'代替②',t:'ゆで卵2個＋ギリシャヨーグルト',k:'246kcal / P:25g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜（キャベツ・ブロッコリー・人参）＋豆腐½＋味噌汁',k:'430kcal / P:55g'},
+{l:'D2',t:'刺し身盛合わせ（まぐろ・鮭・ハマチ200g）＋玄米100g＋味噌汁',k:'490kcal / P:43g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D5',t:'豚しゃぶ蒸籠セット（豚ロース150g＋白菜・もやし・えのき）＋豆腐½＋ポン酢',k:'400kcal / P:38g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜（キャベツ・人参・ブロッコリー・まいたけ）＋豆腐½＋ゆず塩',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ割。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['テーパー週を守った（走りすぎない）','6/12の飲み会 1〜2杯に抑えた','🎯 6/14レース完走 タイム記録！']}
+ ]},
+
+// =========================================================
+// F2: 6/15〜7/31 脂肪燃焼加速&筋肉強化 75.5→71.5kg
+// =========================================================
+{id:2,label:'F2',name:'脂肪燃焼加速',period:'6/15〜7/31',goal:'75.5→71.5kg',
+ color:'linear-gradient(135deg,#3B7DD8,#2460B0)',tc:'#fff',
+ alert:{type:'info',text:'💪 F2：1,800kcal。ジム週4回に増加。インターバル強度アップ（1km×5〜6本 → 400m×10本へ）。スクワット16〜18kg、ルーマニアンデッドリフト追加。体脂肪をガンガン落としながら筋肉を残す黄金フェーズ。腹筋がうっすら見え始める！'},
+ weeks:[
+  {id:'w6',dates:'6/15（月）〜6/21（日）',title:'レース後リカバリー＋F2準備',tag:'回復',tagCls:'default',
+   training:[
+    {d:'6/15(月)',c:'完全休養。レース翌日＋朝から飲む。体の回復最優先。',rest:true},
+    {d:'6/16(火)',c:'朝 Easy ラン 5km（5:30/km ゆっくり）。夜フリー。'},
+    {d:'6/17(水)',c:'朝 Easy ラン 5km（リカバリー）＋ 夜ジム（上半身＋腹筋・軽め）'},
+    {d:'6/18(木)',c:'朝 Easy ラン 5km ＋ 夜銭湯🛁（レース後の完全回復）'},
+    {d:'6/19(金)',c:'完全休養。',rest:true},
+    {d:'6/20(土)',c:'ランニング 8km（5:00/km 楽なペース）。F2開始！'},
+    {d:'6/21(日)',c:'昼から飲む。朝ジョグ 3kmのみ。'}
+   ],
+   meals:{kcal:'1,800kcal（P:150g F:50g C:185g）\n昼食の玄米を150→100gに減らして調整',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米100g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'530kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦80g乾＋蒸し鶏130g＋ゆで卵2個）',k:'580kcal / P:54g'},
+{l:'L5',t:'まぐろ納豆丼（玄米100g＋まぐろ赤身100g＋納豆＋オクラ）',k:'550kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ゆで卵2個',k:'156kcal / P:12g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし or 玄米80g）',k:'430kcal / P:55g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（玄米80g or なし）',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['6/14レース完走 タイム記録！','レース後の回復を丁寧に行った']},
+  {id:'w7',dates:'6/22（月）〜6/28（日）',title:'F2本格スタート：ジム強化',tag:'強化',tagCls:'bl',
+   training:[
+    {d:'6/22(月) 朝+夜',c:'朝ラン Easy 5km（5:00/km）＋ 夜ジム F2：ダンベルプレス15kg×10回×4 ／ ダンベルロウ17kg×10回×4 ／ スクワット14kg×12回×4 ／ インクラインプレス13kg×12回×3'},
+    {d:'6/23(火) 朝のみ',c:'朝ラン Easy 5km（5:00/km）。夜フリー（回復日）。'},
+    {d:'6/24(水) 朝+夜',c:'朝ラン Easy 5km（5:00/km）＋ 夜ジム 上半身＋腹筋（F2）'},
+    {d:'6/25(木) 朝+夜',c:'インターバル 1km×5本（4:10/km）＋ 夜22:00 銭湯🛁'},
+    {d:'6/26(金)',c:'完全休養。',rest:true},
+    {d:'6/27(土)',c:'ランニング 10km（5:00/km）。F2最初のロング走！'},
+    {d:'6/28(日)',c:'ジム 全身（F2メニュー）'}
+   ],
+   meals:{kcal:'1,800kcal（P:150g F:50g C:185g）\n昼食の玄米を150→100gに減らして調整',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米100g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'530kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦80g乾＋蒸し鶏130g＋ゆで卵2個）',k:'580kcal / P:54g'},
+{l:'L5',t:'まぐろ納豆丼（玄米100g＋まぐろ赤身100g＋納豆＋オクラ）',k:'550kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ゆで卵2個',k:'156kcal / P:12g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし or 玄米80g）',k:'430kcal / P:55g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（玄米80g or なし）',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['ジム週4回実施した','インターバル 1km×5本完走した']},
+  {id:'w8',dates:'6/29（月）〜7/5（日）',title:'体重73.5kg目標突破',tag:'加速',tagCls:'bl',
+   training:[
+    {d:'6/29(月) 朝+夜',c:'朝ラン Easy 5km＋ 夜ジム 上半身＋体幹＋スクワット'},
+    {d:'6/30(火)',c:'朝ラン Easy 5km。6月チェック：体重73.5kg目安・ウエスト測定・写真！'},
+    {d:'7/1(水) 朝+夜',c:'朝ラン Easy 5km（4:55/km）＋ 夜ジム 上半身＋腹筋'},
+    {d:'7/2(木) 朝+夜',c:'インターバル 1km×5本（4:10/km）＋ 夜22:00 銭湯🛁'},
+    {d:'7/3(金)',c:'完全休養。',rest:true},
+    {d:'7/4(土)',c:'ランニング 10km（4:55/km）'},
+    {d:'7/5(日)',c:'ジム 全身'}
+   ],
+   meals:{kcal:'1,800kcal（P:150g F:50g C:185g）\n昼食の玄米を150→100gに減らして調整',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米100g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'530kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦80g乾＋蒸し鶏130g＋ゆで卵2個）',k:'580kcal / P:54g'},
+{l:'L5',t:'まぐろ納豆丼（玄米100g＋まぐろ赤身100g＋納豆＋オクラ）',k:'550kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ゆで卵2個',k:'156kcal / P:12g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし or 玄米80g）',k:'430kcal / P:55g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（玄米80g or なし）',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['6月チェック（体重73.5kg目安・写真）完了','ジム週4回実施した']},
+  {id:'w9',dates:'7/6（月）〜7/12（日）',title:'スクワット重量増：16kg',tag:'強化',tagCls:'bl',
+   training:[
+    {d:'7/6(月) 朝+夜',c:'朝ラン Easy 5km（4:55/km）＋ 夜ジム（スクワット16kg、DB15kg）'},
+    {d:'7/7(火) 朝のみ',c:'朝ラン Easy 5km（4:55/km）。夜フリー。'},
+    {d:'7/8(水) 朝+夜',c:'朝ラン Easy 5km（4:55/km）＋ 夜ジム 上半身＋腹筋'},
+    {d:'7/9(木) 朝+夜',c:'インターバル 1km×6本（4:05/km）★強度アップ ＋ 夜22:00 銭湯🛁'},
+    {d:'7/10(金)',c:'完全休養。',rest:true},
+    {d:'7/11(土)',c:'ランニング 10km（4:50/km）'},
+    {d:'7/12(日)',c:'ジム 全身（ダンベルプレス17kg・スクワット16kg）'}
+   ],
+   meals:{kcal:'1,800kcal（P:150g F:50g C:185g）\n昼食の玄米を150→100gに減らして調整',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米100g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'530kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦80g乾＋蒸し鶏130g＋ゆで卵2個）',k:'580kcal / P:54g'},
+{l:'L5',t:'まぐろ納豆丼（玄米100g＋まぐろ赤身100g＋納豆＋オクラ）',k:'550kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ゆで卵2個',k:'156kcal / P:12g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし or 玄米80g）',k:'430kcal / P:55g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（玄米80g or なし）',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['インターバル 1km×6本完走した','スクワット16kg実施した']},
+  {id:'w10',dates:'7/13（月）〜7/19（日）',title:'400mインターバル導入',tag:'強化',tagCls:'bl',
+   training:[
+    {d:'7/13(月) 朝+夜',c:'朝ラン Easy 5km＋ 夜ジム'},
+    {d:'7/14(火) 朝のみ',c:'朝ラン Easy 5km。夜フリー。'},
+    {d:'7/15(水) 朝+夜',c:'朝ラン Easy 5km＋ 夜ジム 上半身＋腹筋'},
+    {d:'7/16(木) 朝+夜',c:'400mスプリント→200mウォーク×10本 ＋ 夜22:00 銭湯🛁'},
+    {d:'7/17(金)',c:'完全休養。',rest:true},
+    {d:'7/18(土)',c:'ランニング 10km（4:50/km）'},
+    {d:'7/19(日)',c:'ジム 全身（ルーマニアンデッドリフト12kg追加）'}
+   ],
+   meals:{kcal:'1,800kcal（P:150g F:50g C:185g）\n昼食の玄米を150→100gに減らして調整',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米100g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'530kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦80g乾＋蒸し鶏130g＋ゆで卵2個）',k:'580kcal / P:54g'},
+{l:'L5',t:'まぐろ納豆丼（玄米100g＋まぐろ赤身100g＋納豆＋オクラ）',k:'550kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ゆで卵2個',k:'156kcal / P:12g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし or 玄米80g）',k:'430kcal / P:55g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（玄米80g or なし）',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['400mインターバル×10本完走した','ルーマニアンデッドリフト導入した']},
+  {id:'w11',dates:'7/20（月）〜7/26（日）',title:'スクワット18kgへ',tag:'強化',tagCls:'bl',
+   training:[
+    {d:'7/20(月) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム（スクワット18kg）'},
+    {d:'7/21(火) 朝のみ',c:'朝ラン Easy 5km（4:50/km）。夜フリー。'},
+    {d:'7/22(水) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋腹筋＋ロシアンツイスト'},
+    {d:'7/23(木) 朝+夜',c:'400mスプリント→200mウォーク×10本（ペースアップ）＋ 夜22:00 銭湯🛁'},
+    {d:'7/24(金)',c:'完全休養。',rest:true},
+    {d:'7/25(土)',c:'ランニング 10km（4:45/km）'},
+    {d:'7/26(日)',c:'ジム 全身'}
+   ],
+   meals:{kcal:'1,800kcal（P:150g F:50g C:185g）\n昼食の玄米を150→100gに減らして調整',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米100g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'530kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦80g乾＋蒸し鶏130g＋ゆで卵2個）',k:'580kcal / P:54g'},
+{l:'L5',t:'まぐろ納豆丼（玄米100g＋まぐろ赤身100g＋納豆＋オクラ）',k:'550kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ゆで卵2個',k:'156kcal / P:12g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし or 玄米80g）',k:'430kcal / P:55g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（玄米80g or なし）',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['スクワット18kg実施した','10km（4:45/km）完走した']},
+  {id:'w12',dates:'7/27（月）〜7/31（金）',title:'F2ラスト5日・7月チェック',tag:'評価',tagCls:'default',
+   training:[
+    {d:'7/27(月) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム'},
+    {d:'7/28(火) 朝のみ',c:'朝ラン Easy 5km（4:50/km）。夜フリー。'},
+    {d:'7/29(水) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋腹筋'},
+    {d:'7/30(木) 朝+夜',c:'インターバル走 ＋ 夜22:00 銭湯🛁'},
+    {d:'7/31(金)',c:'完全休養。7月チェック：体重71.5kg目安・腹筋うっすら確認・写真記録！F2完了！'}
+   ],
+   meals:{kcal:'1,800kcal（P:150g F:50g C:185g）\n昼食の玄米を150→100gに減らして調整',
+朝:[
+{l:'A（和食）',t:'玄米120g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'390kcal / P:19g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト150g',k:'286kcal / P:39g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米100g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'530kcal / P:56g'},
+{l:'L2',t:'ざる蕎麦＋蒸し鶏（十割蕎麦80g乾＋蒸し鶏130g＋ゆで卵2個）',k:'580kcal / P:54g'},
+{l:'L5',t:'まぐろ納豆丼（玄米100g＋まぐろ赤身100g＋納豆＋オクラ）',k:'550kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり2個＋サラダチキン＋ゆで卵2個',k:'610kcal / P:48g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ゆで卵2個',k:'156kcal / P:12g'}],
+夜:[
+{l:'D1',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし or 玄米80g）',k:'430kcal / P:55g'},
+{l:'D3（ジムあり日）',t:'蒸し鶏200g＋レタス・トマト・アボカド½＋ゆで卵（炭水化物なし）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（玄米80g or なし）',k:'450kcal / P:49g'},
+{l:'飲み会',t:'刺し身・焼き鳥塩・枝豆を優先。ハイボール or 焼酎ソーダ。締め飯は回避。',k:'飲み会対策'}]},
+   checks:['7月チェック（体重71.5kg・腹筋うっすら・写真）完了','F2のジム週4回ペースを維持した']}
+ ]},
+
+// =========================================================
+// F3: 8/1〜9/1 最終仕上げ・腹筋完成 71.5→67.0kg
+// =========================================================
+{id:3,label:'F3',name:'最終仕上げ',period:'8/1〜9/1',goal:'71.5→67.0kg',
+ color:'linear-gradient(135deg,#1FA568,#0F6E56)',tc:'#fff',
+ alert:{type:'suc',text:'🏁 F3：1,700kcal。重量維持しつつ回数を15〜20回に増加。体幹・腹筋を毎回25分。8/15チートデイ実施（TDEE 2,300kcal）。腹筋の完全可視化・体脂肪13%・体重67kgが最終ゴール。32日間の集大成！'},
+ weeks:[
+  {id:'w13',dates:'8/1（土）〜8/9（日）',title:'F3スタート：高回数仕上げモード',tag:'スタート',tagCls:'gn',
+   training:[
+    {d:'8/1(土)',c:'F3スタート！ランニング 8km（4:45/km）。1,700kcal開始！'},
+    {d:'8/2(日)',c:'ジム 全身（F3：ダンベルプレス15〜18kg×15回×4 ／ スクワット14〜18kg×15回×4 ／ プランク60秒×3 ／ クランチ25回×3）'},
+    {d:'8/3(月) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋体幹＋スクワット（F3・高回数）'},
+    {d:'8/4(火) 朝のみ',c:'朝ラン Easy 5km（4:50/km）。夜フリー（回復日）。'},
+    {d:'8/5(水) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋腹筋25分'},
+    {d:'8/6(木) 朝+夜',c:'インターバル（400mスプリント→200mウォーク×12本）＋ 夜22:00 銭湯🛁'},
+    {d:'8/7(金)',c:'完全休養。',rest:true},
+    {d:'8/8(土)',c:'ランニング 10km（4:40/km）。F3ランニング強度UP！'},
+    {d:'8/9(日)',c:'ジム 全身（F3）'}
+   ],
+   meals:{kcal:'1,700kcal（P:150g F:48g C:165g）\n昼食の玄米を80gに。夕食の炭水化物をなくす日も作る。',
+朝:[
+{l:'A（和食）',t:'玄米100g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'355kcal / P:18g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト100g',k:'256kcal / P:36g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米80g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'490kcal / P:56g'},
+{l:'L5',t:'まぐろ納豆丼（玄米80g＋まぐろ赤身100g＋納豆＋オクラ）',k:'500kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり1個＋サラダチキン＋ゆで卵2個',k:'500kcal / P:44g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ギリシャヨーグルト150g',k:'90kcal / P:13g'}],
+夜:[
+{l:'D1（基本）',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし）',k:'430kcal / P:55g'},
+{l:'D3（仕上げ）',t:'蒸し鶏200g＋レタス・トマト・きゅうり＋ゆで卵（炭水化物ゼロ）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（炭水化物なし日）',k:'420kcal / P:49g'},
+{l:'チートデイ（8/15）',t:'TDEE 2,300kcalまでOK。代謝リセット。好きなものを食べて翌日から通常に戻す。',k:'チートデイ'}]},
+   checks:['1,700kcal食事を開始した','ジム高回数（15〜20回）に切り替えた']},
+  {id:'w14',dates:'8/10（月）〜8/16（日）',title:'チートデイ（8/15）で代謝リセット',tag:'チートデイ',tagCls:'yl',
+   training:[
+    {d:'8/10(月) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋体幹＋スクワット'},
+    {d:'8/11(火) 朝のみ',c:'朝ラン Easy 5km（4:50/km）。夜フリー。'},
+    {d:'8/12(水) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋腹筋'},
+    {d:'8/13(木) 朝+夜',c:'インターバル走 ＋ 夜22:00 銭湯🛁'},
+    {d:'8/14(金)',c:'完全休養。',rest:true},
+    {d:'8/15(土)',c:'ランニング 10km（4:40/km）チートデイ！TDEE 2,300kcalまでOK。代謝リセット。'},
+    {d:'8/16(日)',c:'ジム 全身'}
+   ],
+   meals:{kcal:'1,700kcal（P:150g F:48g C:165g）\n昼食の玄米を80gに。夕食の炭水化物をなくす日も作る。',
+朝:[
+{l:'A（和食）',t:'玄米100g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'355kcal / P:18g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト100g',k:'256kcal / P:36g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米80g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'490kcal / P:56g'},
+{l:'L5',t:'まぐろ納豆丼（玄米80g＋まぐろ赤身100g＋納豆＋オクラ）',k:'500kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり1個＋サラダチキン＋ゆで卵2個',k:'500kcal / P:44g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ギリシャヨーグルト150g',k:'90kcal / P:13g'}],
+夜:[
+{l:'D1（基本）',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし）',k:'430kcal / P:55g'},
+{l:'D3（仕上げ）',t:'蒸し鶏200g＋レタス・トマト・きゅうり＋ゆで卵（炭水化物ゼロ）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（炭水化物なし日）',k:'420kcal / P:49g'},
+{l:'チートデイ（8/15）',t:'TDEE 2,300kcalまでOK。代謝リセット。好きなものを食べて翌日から通常に戻す。',k:'チートデイ'}]},
+   checks:['8/15チートデイ実施（TDEE 2,300kcal）','腹筋に変化を感じている']},
+  {id:'w15',dates:'8/17（月）〜8/23（日）',title:'F3後半：仕上げフォーカス',tag:'仕上げ',tagCls:'gn',
+   training:[
+    {d:'8/17(月) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム（重量維持・仕上げ）'},
+    {d:'8/18(火) 朝のみ',c:'朝ラン Easy 5km（4:50/km）。夜フリー。'},
+    {d:'8/19(水) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋腹筋25分（クランチ＋レッグレイズ＋ロシアンツイスト）'},
+    {d:'8/20(木) 朝+夜',c:'インターバル走（強度MAX）＋ 夜22:00 銭湯🛁'},
+    {d:'8/21(金)',c:'完全休養。',rest:true},
+    {d:'8/22(土)',c:'ランニング 10km（4:35/km）'},
+    {d:'8/23(日)',c:'ジム 全身'}
+   ],
+   meals:{kcal:'1,700kcal（P:150g F:48g C:165g）\n昼食の玄米を80gに。夕食の炭水化物をなくす日も作る。',
+朝:[
+{l:'A（和食）',t:'玄米100g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'355kcal / P:18g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト100g',k:'256kcal / P:36g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米80g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'490kcal / P:56g'},
+{l:'L5',t:'まぐろ納豆丼（玄米80g＋まぐろ赤身100g＋納豆＋オクラ）',k:'500kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり1個＋サラダチキン＋ゆで卵2個',k:'500kcal / P:44g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ギリシャヨーグルト150g',k:'90kcal / P:13g'}],
+夜:[
+{l:'D1（基本）',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし）',k:'430kcal / P:55g'},
+{l:'D3（仕上げ）',t:'蒸し鶏200g＋レタス・トマト・きゅうり＋ゆで卵（炭水化物ゼロ）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（炭水化物なし日）',k:'420kcal / P:49g'},
+{l:'チートデイ（8/15）',t:'TDEE 2,300kcalまでOK。代謝リセット。好きなものを食べて翌日から通常に戻す。',k:'チートデイ'}]},
+   checks:['腹筋の可視化が進んできた','10km（4:35/km）完走した']},
+  {id:'w16',dates:'8/24（月）〜9/1（火）',title:'🎯 GOAL WEEK：67kg・体脂肪13%・腹筋完成',tag:'完成',tagCls:'gn',
+   training:[
+    {d:'8/24(月) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋体幹（最終仕上げ）'},
+    {d:'8/25(火) 朝のみ',c:'朝ラン Easy 5km（4:50/km）。夜フリー。'},
+    {d:'8/26(水) 朝+夜',c:'朝ラン Easy 5km（4:50/km）＋ 夜ジム 上半身＋腹筋（最終仕上げ）'},
+    {d:'8/27(木) 朝+夜',c:'インターバル走（最後の高強度練習）＋ 夜22:00 銭湯🛁'},
+    {d:'8/28(金)',c:'完全休養。',rest:true},
+    {d:'8/29(土)',c:'ランニング 10km（4:30/km）ゴールペース最終確認！'},
+    {d:'8/30(日)',c:'ジム（軽め・回復）。明日がゴールデイ！最終測定準備。'},
+    {d:'8/31(月)',c:'朝ラン Easy 5km（体をほぐす）。明日でゴール！'},
+    {d:'9/1(火)',c:'🎯 GOAL DAY！体重67.0kg・体脂肪率約13%・腹筋可視化！\n写真記録・ウエスト測定！113日間お疲れ様でした！！'}
+   ],
+   meals:{kcal:'1,700kcal（P:150g F:48g C:165g）\n昼食の玄米を80gに。夕食の炭水化物をなくす日も作る。',
+朝:[
+{l:'A（和食）',t:'玄米100g＋生卵1個（TKG）＋納豆1パック＋味噌汁',k:'355kcal / P:18g'},
+{l:'B（バナナ系）',t:'バナナ1本＋プロテイン1杯＋ギリシャヨーグルト100g',k:'256kcal / P:36g'}],
+昼:[
+{l:'L1',t:'鶏むね塩焼き定食（玄米80g＋鶏むね200g＋ブロッコリー＋味噌汁）',k:'490kcal / P:56g'},
+{l:'L5',t:'まぐろ納豆丼（玄米80g＋まぐろ赤身100g＋納豆＋オクラ）',k:'500kcal / P:53g'},
+{l:'コンビニ',t:'玄米おにぎり1個＋サラダチキン＋ゆで卵2個',k:'500kcal / P:44g'}],
+間食:[
+{l:'メイン（15:30）',t:'プロテイン1杯（水割り）',k:'110kcal / P:25g'},
+{l:'代替①',t:'ギリシャヨーグルト150g',k:'90kcal / P:13g'}],
+夜:[
+{l:'D1（基本）',t:'鮭200g塩焼き＋蒸籠野菜＋豆腐½（炭水化物なし）',k:'430kcal / P:55g'},
+{l:'D3（仕上げ）',t:'蒸し鶏200g＋レタス・トマト・きゅうり＋ゆで卵（炭水化物ゼロ）',k:'400kcal / P:55g'},
+{l:'D8（本命）',t:'蒸籠フルセット：鶏むね150g＋野菜＋豆腐½（炭水化物なし日）',k:'420kcal / P:49g'},
+{l:'チートデイ（8/15）',t:'TDEE 2,300kcalまでOK。代謝リセット。好きなものを食べて翌日から通常に戻す。',k:'チートデイ'}]},
+   checks:['体重67.0kg達成 🎯','体脂肪率約13%（腹筋可視）✅','ウエスト大幅減 ✅','走れる体になった ✅','🏁 GOAL達成：体重67kg・腹筋可視化・写真記録！113日間お疲れ様！！']}
+ ]}
+];;
+
+let curPlanPhase=1;
+
+function planDaysDone(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const start=new Date(PLAN_START_DATE+'T00:00:00');
+  const diff=Math.floor((now-start)/86400000);
+  return Math.max(0,Math.min(PLAN_TOTAL_DAYS,diff));
+}
+
+function planDaysRemain(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const end=new Date(PLAN_END_DATE+'T00:00:00');
+  return Math.max(0,Math.ceil((end-now)/86400000));
+}
+
+function curPhaseId(){
+  const today=td();
+  if(today<'2026-06-15')return 1;
+  if(today<'2026-08-01')return 2;
+  return 3;
+}
+
+function isCurrentWeek(wDates){
+  const now=new Date();now.setHours(0,0,0,0);
+  const parse=(s)=>{
+    const m=s.match(/(\d+)\/(\d+)/);
+    if(!m)return null;
+    const mo=parseInt(m[1]),dy=parseInt(m[2]);
+    const yr=2026;
+    return new Date(yr,mo-1,dy);
+  };
+  const clean=wDates.replace(/（.*?）/g,'');
+  const parts=clean.split('〜');
+  const start=parse(parts[0]);
+  const endStr=parts[1]?parts[1].trim():'';
+  const end=endStr?parse(endStr):null;
+  if(!start)return false;
+  const startMs=start.getTime();
+  const endMs=end?end.getTime():startMs+6*86400000;
+  return now.getTime()>=startMs&&now.getTime()<=endMs;
+}
+
+function rPlan(){
+  const done=planDaysDone();
+  const remain=planDaysRemain();
+  const pct=Math.min(100,Math.max(0,Math.round(done/PLAN_TOTAL_DAYS*100)));
+  $('plan-days-label').textContent=`${done} / ${PLAN_TOTAL_DAYS}日`;
+  $('plan-stat-remain').innerHTML=`${remain}<span style="font-size:11px">日</span>`;
+  $('plan-prog-pct').textContent=`${pct}%`;
+  const fillPct=pct+'%';
+  $('plan-prog-bar').style.width=fillPct;
+  $('plan-prog-cursor').style.left=fillPct;
+  const cp=curPhaseId();
+  const ph=PHASES.find(p=>p.id===cp);
+  $('plan-phase-cur').textContent=ph?`${ph.label} ${ph.name}`:'準備中';
+  // 月グリッドを動的生成
+  const monthColors=[
+    {bg:'linear-gradient(135deg,#E05A30,#C94A24)',tc:'#fff'},
+    {bg:'linear-gradient(135deg,#3B7DD8,#2460B0)',tc:'#fff'},
+    {bg:'linear-gradient(135deg,#1FA568,#0F6E56)',tc:'#fff'}
+  ];
+  const phKcalMap2={1:1900,2:1800,3:1700};
+  const monthNames=['F1','F2','F3'];
+  const monthRanges=['5/11〜6/14','6/15〜7/31','8/1〜9/1'];
+  const monthGoals=['78→75.5kg','75.5→71.5kg','71.5→67.0kg'];
+  const tabsEl=$('plan-tabs');
+  if(tabsEl){
+    tabsEl.innerHTML=PHASES.map((ph,i)=>{
+      const col=monthColors[i];
+      const isOn=ph.id===cp;
+      return `<div class="plan-month-card${isOn?' on':''}" data-ph="${ph.id}" onclick="planTab(${ph.id},this)" style="background:${col.bg};">
+        <div class="pmc-month">${monthNames[i]}</div>
+        <div class="pmc-range">${monthRanges[i]}</div>
+        <div class="pmc-goal">${monthGoals[i]}</div>
+        <div class="pmc-kcal">🎯 ${phKcalMap2[ph.id]}kcal/日</div>
+      </div>`;
+    }).join('');
+  }
+  planTab(cp,document.querySelector(`.plan-month-card[data-ph="${cp}"]`));
+}
+
+function planTab(id,btn){
+  curPlanPhase=id;
+  document.querySelectorAll('.plan-month-card,.plan-month-tab,.plan-ptab').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  renderPhase(id);
+}
+
+
+// 週カレンダーグリッド生成（月始まり・範囲外空欄）
+function buildWeekCalGrid(dates){
+  const DOW=['月','火','水','木','金','土','日'];
+  const today=td();
+
+  function parseD(s){
+    // 括弧内の曜日等を除去してm/dだけ抽出
+    const t=s.replace(/[（(][^）)]*[）)]/g,'').replace(/[^0-9/]/g,'');
+    const m=t.match(/([0-9]{1,2})\/([0-9]{1,2})/);
+    if(!m)return null;
+    return new Date(2026,parseInt(m[1])-1,parseInt(m[2]));
+  }
+
+  const parts=dates.split('〜');
+  const startD=parseD(parts[0]);
+  const endD=parts[1]?parseD(parts[1]):new Date(startD.getTime()+6*86400000);
+  if(!startD||!endD)return '';
+
+  // startDの週の月曜を求める（JS: 0=日,1=月...6=土）
+  const s_jsdow=startD.getDay();
+  const dToMon=s_jsdow===0?6:s_jsdow-1;
+  const monD=new Date(startD.getTime()-dToMon*86400000);
+
+  // endDの週の日曜を求める
+  const e_jsdow=endD.getDay();
+  const dToSun=e_jsdow===0?0:7-e_jsdow;
+  const sunD=new Date(endD.getTime()+dToSun*86400000);
+
+  // 行数を計算
+  const totalCells=Math.round((sunD-monD)/86400000)+1;
+  const rows=Math.ceil(totalCells/7);
+
+  // ヘッダー
+  let html='<div class="week-cal-grid"><div class="week-cal-header">';
+  DOW.forEach((d,i)=>{
+    html+=`<div class="week-cal-dow${i===5?' sat':i===6?' sun':''}">${d}</div>`;
+  });
+  html+='</div>';
+
+  for(let r=0;r<rows;r++){
+    html+='<div class="week-cal-row">';
+    for(let i=0;i<7;i++){
+      const cur=new Date(monD.getTime()+(r*7+i)*86400000);
+      const ds=`2026-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+      const inRange=cur>=startD&&cur<=endD;
+      const isToday=(ds===today);
+      const sched=PLAN_SCHEDULE[ds];
+      const hasMorning=sched&&(sched.includes('朝6:30')||sched.includes('ジョグ')||sched.includes('ウォーキング'));
+      const hasGym=sched&&(sched.includes('夜21時')||sched.includes('筋トレ')||sched.includes('【夜')||sched.includes('HIIT'));
+      const hasRest=sched&&(sched.includes('完全休養')||sched.includes('休養'));
+
+      if(!inRange){
+        html+='<div class="week-cal-day empty"></div>';
+      } else {
+        const cls='week-cal-day'+(isToday?' today-mark':sched?' has-plan':'');
+        html+=`<div class="${cls}" onclick="showDayPlan('${ds}')">
+          <div class="wcd-day">${cur.getDate()}</div>
+          <div class="wcd-dot-row">
+            ${hasMorning?'<div class="wcd-dot" style="background:#1FA568"></div>':''}
+            ${hasGym?'<div class="wcd-dot" style="background:#E05A30"></div>':''}
+            ${(!hasMorning&&!hasGym&&hasRest)?'<div class="wcd-dot" style="background:var(--tx4)"></div>':''}
+          </div>
+        </div>`;
+      }
+    }
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+
+function renderPhase(id){
+  const ph=PHASES.find(p=>p.id===id);
+  if(!ph)return;
+  const tagColorMap={default:`background:var(--acL);color:var(--ac)`,gn:`background:var(--gnL);color:var(--gn)`,pu:`background:var(--puL);color:var(--pu)`,yl:`background:var(--ylL);color:var(--yl)`,rd:`background:var(--rdL);color:var(--rd)`};
+  let html=`<div class="plan-phase-hd" style="background:${ph.color};">
+    <div class="plan-phase-badge" style="background:rgba(255,255,255,.55);color:${ph.tc}">F${ph.id}</div>
+    <div class="plan-phase-info">
+      <div class="plan-phase-title" style="color:${ph.tc}">${ph.name}</div>
+      <div class="plan-phase-sub" style="color:${ph.tc}">${ph.period}</div>
+    </div>
+    <div class="plan-phase-goal" style="color:${ph.tc}">${ph.goal}</div>
+  </div>
+  <div class="plan-alert ${ph.alert.type}">${ph.alert.text}</div>`;
+
+  ph.weeks.forEach((w,wi)=>{
+    const isCur=isCurrentWeek(w.dates);
+    const tagStyle=tagColorMap[w.tagCls]||tagColorMap.default;
+    const checksDone=w.checks?w.checks.filter((_,i)=>planChecks[w.id+'_'+i]).length:0;
+    const checksTotal=w.checks?w.checks.length:0;
+    const weekNum=wi+1;
+    const weekLabel=w.dates.includes('2週間')||w.dates.includes('3週間')?`Week ${weekNum}〜${weekNum+1}`:`Week ${weekNum}`;
+    html+=`<div class="plan-week${isCur?' open active-week':''}" id="pw-${w.id}">
+      <div class="plan-week-head" onclick="togglePW('pw-${w.id}')">
+        <div class="plan-wk-left" style="flex:1;min-width:0;">
+          <div class="plan-wk-dates"><span class="plan-week-label">${weekLabel}</span>　${w.dates}</div>
+          <div class="plan-wk-title">${w.title}${isCur?'&nbsp;<span class="plan-today-badge">今週</span>':''}</div>
+        </div>
+        <div class="plan-wk-right">
+          ${checksTotal?`<span style="font-size:10px;color:${checksDone===checksTotal?'var(--gn)':'var(--tx3)'};">${checksDone}/${checksTotal}</span>`:''}
+          <span class="plan-week-tag" style="${tagStyle}">${w.tag}</span>
+          <span class="plan-chev">▼</span>
+        </div>
+      </div>
+      <div class="plan-week-body">
+        ${buildWeekCalGrid(w.dates)}
+        <div class="plan-body-grid">
+          <div>
+            <div class="plan-sec-title">🏃 トレーニング</div>
+            ${w.training.map(t=>`<div class="plan-tr"><span class="plan-td">${t.d}</span><span class="plan-tc${t.rest?' rest':''}">${t.c}</span></div>`).join('')}
+          </div>
+          <div>
+            <div class="plan-sec-title">🍽️ 食事（${w.meals.kcal}）</div>
+            ${renderPlanMeals(w.meals)}
+          </div>
+        </div>
+        ${checksTotal?`<div class="plan-checks">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="plan-sec-title" style="margin-bottom:0">${w.id.endsWith('4')||w.id==='w8'||w.id==='w12'||w.id==='w16'||w.id==='w19'||w.id==='w23'?'📊 チェック':'✅ 今週やること'}</span>
+            <div class="plan-check-progress"><div class="plan-check-pbar"><div class="plan-check-pfill" id="cpf-${w.id}" style="width:${checksTotal?Math.round(checksDone/checksTotal*100):0}%"></div></div><span style="font-size:10px;color:var(--tx3);min-width:28px;text-align:right">${checksDone}/${checksTotal}</span></div>
+          </div>
+          ${w.checks.map((c,i)=>`<div class="plan-check-item${planChecks[w.id+'_'+i]?' done':''}" onclick="toggleCheck('${w.id}',${i},this)"><span class="plan-check-box">${planChecks[w.id+'_'+i]?'✓':''}</span><span class="plan-check-text">${c}</span></div>`).join('')}
+        </div>`:''}
+      </div>
+    </div>`;
+  });
+
+  if(id===6){
+    html+=`<div class="plan-goal-card">
+      <div style="font-size:11px;font-weight:600;opacity:.5;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">最終ゴール 2025年8月31日</div>
+      <div style="font-size:16px;font-weight:700;color:#fff;">腹筋可視化 ＋ 締まった体 完成</div>
+      <div class="plan-goal-items">
+        <div class="plan-goal-item"><div class="plan-goal-val">67<span style="font-size:12px">kg</span></div><div class="plan-goal-label">目標体重</div></div>
+        <div class="plan-goal-item"><div class="plan-goal-val">≤13<span style="font-size:12px">%</span></div><div class="plan-goal-label">体脂肪率</div></div>
+        <div class="plan-goal-item"><div class="plan-goal-val">▼7<span style="font-size:12px">cm</span></div><div class="plan-goal-label">ウエスト</div></div>
+        <div class="plan-goal-item"><div class="plan-goal-val">4:30<span style="font-size:12px">/km</span></div><div class="plan-goal-label">10kmペース</div></div>
+      </div>
+    </div>`;
+  }
+
+  $('plan-content').innerHTML=html;
+}
+
+function renderPlanMeals(meals){
+  const slots=[{k:'朝',l:'朝食'},{k:'昼',l:'昼食'},{k:'間食',l:'間食'},{k:'夜',l:'夕食'}];
+  return slots.filter(s=>meals[s.k]&&meals[s.k].length).map(s=>`
+    <div class="plan-ms"><div class="plan-ml">${s.l}</div>
+      ${meals[s.k].map(m=>`<div class="plan-mo">${m.l?`<span class="plan-molab">${m.l}</span>`:''}${m.t}${m.k?`<span class="plan-kcal">${m.k}</span>`:''}</div>`).join('')}
+    </div>`).join('');
+}
+
+function togglePW(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function toggleCheck(wid,idx,el){
+  const key=wid+'_'+idx;
+  planChecks[key]=!planChecks[key];
+  savePlanChecks();
+  el.classList.toggle('done',!!planChecks[key]);
+  const box=el.querySelector('.plan-check-box');
+  if(box)box.textContent=planChecks[key]?'✓':'';
+  // update progress bar
+  const ph=PHASES.find(p=>p.weeks.some(w=>w.id===wid));
+  const week=ph?ph.weeks.find(w=>w.id===wid):null;
+  if(week){
+    const done=week.checks.filter((_,i)=>planChecks[wid+'_'+i]).length;
+    const total=week.checks.length;
+    const pfill=document.getElementById('cpf-'+wid);
+    if(pfill)pfill.style.width=Math.round(done/total*100)+'%';
+    // update week head counter
+    const head=document.getElementById('pw-'+wid);
+    if(head){
+      const cnt=head.querySelector('.plan-wk-right span');
+      if(cnt)cnt.textContent=`${done}/${total}`;
+      if(cnt)cnt.style.color=done===total?'var(--gn)':'var(--tx3)';
+    }
+    if(done===total)toast('週のタスク完了！🎉');
+  }
+}
+
+
+// PLAN DAY MODAL
+const DAY_NAMES=['日','月','火','水','木','金','土'];
+function showDayPlan(ds){
+  const sched=PLAN_SCHEDULE[ds];
+  const hasSched=!!sched;
+  const foods=S.foods.filter(f=>f.date===ds);
+  const exs=S.exercises.filter(e=>e.date===ds);
+  const gyms=S.gymSets.filter(g=>g.date===ds);
+  if(!hasSched&&!foods.length&&!exs.length&&!gyms.length)return;
+  const d=new Date(ds+'T00:00:00');
+  const dayStr=`${d.getMonth()+1}月${d.getDate()}日（${DAY_NAMES[d.getDay()]}）`;
+  $('pdm-date').textContent=dayStr;
+  $('pdm-title').textContent=ds==='2025-08-31'?'🎯 GOAL DAY':'📅 この日のプラン';
+  let html='';
+  if(hasSched){
+    html+='<div style="background:var(--inp);border-radius:10px;padding:12px;margin-bottom:10px;">';
+    html+='<div style="font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;">プラン</div>';
+    sched.split('\n').forEach(line=>{
+      const icon=line.includes('ジョグ')||line.includes('ラン')?'🏃':line.includes('ウォーキング')?'🚶':line.includes('筋トレ')||line.includes('夜A')||line.includes('夜B')||line.includes('逆三角形')||line.includes('最終仕上げ')?'💪':line.includes('HIIT')?'🔥':line.includes('休養')?'😴':line.includes('チェック')||line.includes('GOAL')?'📊':'📌';
+      html+=`<div style="display:flex;gap:8px;padding:3px 0;font-size:12px;"><span>${icon}</span><span>${line}</span></div>`;
+    });
+    html+='</div>';
+  }
+  if(foods.length){
+    const total=foods.reduce((s,f)=>s+f.cal,0);
+    html+=`<div style="background:var(--acL);border-radius:8px;padding:10px;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;color:var(--ac);margin-bottom:4px;">食事記録 ${total}kcal</div>`;
+    foods.forEach(f=>{html+=`<div style="font-size:12px;color:var(--tx2);padding:2px 0;">${f.emoji} ${f.name} <span style="color:var(--ac);font-weight:600">+${f.cal}</span></div>`;});
+    html+='</div>';
+  }
+  if(exs.length){
+    html+='<div style="background:var(--gnL);border-radius:8px;padding:10px;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;color:var(--gn);margin-bottom:4px;">有酸素記録</div>';
+    exs.forEach(e=>{html+=`<div style="font-size:12px;color:var(--tx2);padding:2px 0;">${e.emoji} ${e.name} <span style="color:var(--gn);font-weight:600">-${e.cal}kcal</span></div>`;});
+    html+='</div>';
+  }
+  if(gyms.length){
+    html+='<div style="background:var(--puL);border-radius:8px;padding:10px;"><div style="font-size:10px;font-weight:700;color:var(--pu);margin-bottom:4px;">ジム記録</div>';
+    gyms.forEach(g=>{html+=`<div style="font-size:12px;color:var(--tx2);padding:2px 0;">🏋️ ${g.part} ${g.name} ${g.kg}kg×${g.reps}回×${g.sets}set</div>`;});
+    html+='</div>';
+  }
+  $('pdm-content').innerHTML=html;
+  $('plan-day-modal').classList.remove('hidden');
+  // ホームカードをその日のデータに更新
+  if(document.getElementById('pg-home').classList.contains('on')){
+    VD.f=ds; VD.e=ds;
+    updateHomeForDate(ds);
+  }
+}
+function closeDayPlan(e){
+  $('plan-day-modal').classList.add('hidden');
+}
+
+
+// ===== GYM EXERCISE DATA =====
+const GYM_EXERCISES = {
+  '胸': [
+    {name:'ダンベルプレス',met:5.0},{name:'インクラインプレス',met:5.0},
+    {name:'デクラインプレス',met:5.0},{name:'ダンベルフライ',met:4.5},
+    {name:'インクラインフライ',met:4.5},{name:'チェストプレス(マシン)',met:4.5},
+    {name:'ケーブルクロスオーバー',met:4.0},{name:'バタフライ(マシン)',met:4.0},
+    {name:'ディップス(胸)',met:5.5},{name:'プッシュアップ',met:4.0}
+  ],
+  '背中': [
+    {name:'チンアップ(懸垂)',met:6.0},{name:'ラットプルダウン',met:5.0},
+    {name:'ダンベルロウ',met:5.0},{name:'ケーブルロウ',met:4.5},
+    {name:'シーテッドロウ',met:4.5},{name:'Tバーロウ',met:5.5},
+    {name:'フェイスプル',met:4.0},{name:'リバースフライ',met:4.0},
+    {name:'デッドリフト(軽め)',met:5.5},{name:'ストレートアームPD',met:4.0}
+  ],
+  '肩': [
+    {name:'サイドレイズ',met:4.0},{name:'フロントレイズ',met:4.0},
+    {name:'リアレイズ',met:4.0},{name:'ダンベルショルダープレス',met:5.0},
+    {name:'アーノルドプレス',met:5.0},{name:'ミリタリープレス',met:5.5},
+    {name:'アップライトロウ',met:4.5},{name:'フェイスプル',met:4.0},
+    {name:'ケーブルサイドレイズ',met:4.0},{name:'ショルダープレス(マシン)',met:4.5}
+  ],
+  '腕': [
+    {name:'ダンベルカール',met:4.0},{name:'ハンマーカール',met:4.0},
+    {name:'ケーブルカール',met:4.0},{name:'インクラインカール',met:4.0},
+    {name:'トライセプスエクステ',met:4.0},{name:'オーバーヘッドエクステ',met:4.0},
+    {name:'ケーブルプッシュダウン',met:4.0},{name:'クローズグリッププレス',met:4.5},
+    {name:'リストカール',met:3.5},{name:'リバースカール',met:3.5}
+  ],
+  '脚': [
+    {name:'ゴブレットスクワット',met:5.5},{name:'レッグプレス',met:5.0},
+    {name:'ランジ',met:5.0},{name:'レッグエクステンション',met:4.0},
+    {name:'レッグカール',met:4.0},{name:'カーフレイズ',met:3.5},
+    {name:'ヒップスラスト',met:5.0},{name:'ルーマニアンDL',met:5.5},
+    {name:'ブルガリアンSQT',met:5.5},{name:'アダクション',met:3.5}
+  ],
+  '腹': [
+    {name:'クランチ',met:4.0},{name:'レッグレイズ',met:4.5},
+    {name:'ケーブルクランチ',met:4.5},{name:'ハンギングニーレイズ',met:5.0},
+    {name:'プランク',met:3.5},{name:'サイドプランク',met:3.5},
+    {name:'ロシアンツイスト',met:4.0},{name:'アブローラー',met:5.0},
+    {name:'バイシクルクランチ',met:4.5},{name:'ドローイン',met:2.5}
+  ]
+};
+
+let curGymPart='胸';
+let curGymEx=null;
+
+function selPart(part, btn){
+  curGymPart=part; curGymEx=null;
+  document.querySelectorAll('.gym-part-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderGymExercises();
+  updateGymCalPreview();
+  const badge=$('custom-part-badge');
+  if(badge) badge.textContent=part+' に追加';
+}
+
+function renderGymExercises(){
+  const exList=GYM_EXERCISES[curGymPart]||[];
+  $('gym-exercises').innerHTML=exList.map(e=>`
+    <div style="position:relative;display:flex;">
+      <button class="gym-ex-btn${curGymEx===e.name?' on':''}" onclick="selEx('${e.name}',this)" style="flex:1;padding-right:${e.custom?'24px':'8px'};">${e.name}</button>
+      ${e.custom?`<button onclick="delCustomEx('${curGymPart}','${e.name}')" style="position:absolute;right:3px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:11px;color:var(--tx4);cursor:pointer;padding:2px;">✕</button>`:''}
+    </div>
+  `).join('');
+}
+
+function selEx(name, btn){
+  curGymEx=name;
+  document.querySelectorAll('.gym-ex-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  updateGymCalPreview();
+}
+
+function calcGymCal(){
+  if(!curGymEx)return 0;
+  const exList=GYM_EXERCISES[curGymPart]||[];
+  const ex=exList.find(e=>e.name===curGymEx);
+  if(!ex)return 0;
+  const kg=parseFloat($('gkg').value)||0;
+  const reps=parseInt($('grp').value)||0;
+  const sets=parseInt($('gst').value)||1;
+  const bw=lw()||70;
+  // カロリー計算: MET × 体重 × 時間(時間)
+  // 推定時間: セット数 × (reps × 3秒 + 休憩90秒) / 3600
+  const timeHr=(sets*((reps*3)+90))/3600;
+  return Math.round(ex.met*bw*timeHr);
+}
+
+function updateGymCalPreview(){
+  const cal=calcGymCal();
+  const el=$('gym-cal-preview');
+  if(!el)return;
+  if(!curGymEx){el.textContent='種目を選択してください';return;}
+  const kg=parseFloat($('gkg').value)||0;
+  const reps=parseInt($('grp').value)||0;
+  const sets=parseInt($('gst').value)||3;
+  if(cal>0){
+    el.innerHTML=`💪 <b>${curGymEx}</b>　${kg}kg × ${reps}回 × ${sets}set　≒ <b style="color:var(--pu);font-size:14px;">${cal} kcal</b>`;
+  } else {
+    el.innerHTML=`<b>${curGymEx}</b> を選択中　重量・回数を入力するとkcalを計算します`;
+  }
+}
+
+// カスタム種目の追加
+function delCustomEx(part,name){
+  if(!GYM_EXERCISES[part])return;
+  GYM_EXERCISES[part]=GYM_EXERCISES[part].filter(e=>e.name!==name);
+  if(curGymEx===name)curGymEx=null;
+  try{
+    const saved=JSON.parse(localStorage.getItem('lean_custom_ex')||'{}');
+    if(saved[part])saved[part]=saved[part].filter(e=>e.name!==name);
+    localStorage.setItem('lean_custom_ex',JSON.stringify(saved));
+  }catch(e){}
+  renderGymExercises();
+  updateGymCalPreview();
+  toast(`「${name}」を削除しました`);
+}
+
+function addCustomEx(){
+  const name=$('custom-ex-name').value.trim();
+  // MET値は部位に応じて自動設定（ユーザーは入力不要）
+  const partMetMap={'胸':4.8,'背中':4.8,'肩':4.2,'腕':4.0,'脚':5.2,'腹':4.2};
+  const met=partMetMap[curGymPart]||4.5;
+  if(!name)return toast('種目名を入力してください');
+  if(!GYM_EXERCISES[curGymPart])GYM_EXERCISES[curGymPart]=[];
+  // 重複チェック
+  if(GYM_EXERCISES[curGymPart].some(e=>e.name===name)){
+    toast('その種目は既にあります');return;
+  }
+  GYM_EXERCISES[curGymPart].push({name,met,custom:true});
+  // localStorageに保存
+  try{
+    const saved=JSON.parse(localStorage.getItem('lean_custom_ex')||'{}');
+    if(!saved[curGymPart])saved[curGymPart]=[];
+    saved[curGymPart].push({name,met});
+    localStorage.setItem('lean_custom_ex',JSON.stringify(saved));
+  }catch(e){}
+  $('custom-ex-name').value='';
+  renderGymExercises();
+  toast(`「${name}」を${curGymPart}に追加しました 💪`);
+}
+
+// カスタム種目の読み込み（init時に呼ぶ）
+function loadCustomExercises(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('lean_custom_ex')||'{}');
+    Object.keys(saved).forEach(part=>{
+      if(!GYM_EXERCISES[part])GYM_EXERCISES[part]=[];
+      saved[part].forEach(ex=>{
+        if(!GYM_EXERCISES[part].some(e=>e.name===ex.name)){
+          GYM_EXERCISES[part].push({...ex,custom:true});
+        }
+      });
+    });
+  }catch(e){}
+}
+
+// input changeでプレビュー更新
+document.addEventListener('change', e=>{
+  if(['gkg','grp','gst'].includes(e.target.id)) updateGymCalPreview();
+});
+document.addEventListener('input', e=>{
+  if(['gkg','grp','gst'].includes(e.target.id)) updateGymCalPreview();
+});
+
+// PWA INSTALL
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('install-banner').classList.add('show');});
+$('install-btn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();const{outcome}=await deferredPrompt.userChoice;if(outcome==='accepted')toast('インストールしました 🎉');deferredPrompt=null;$('install-banner').classList.remove('show');});
+function dismissInstall(){$('install-banner').classList.remove('show');}
+window.addEventListener('appinstalled',()=>{$('install-banner').classList.remove('show');toast('LEANをインストールしました 🎉');});
+
+// SERVICE WORKER
+if('serviceWorker' in navigator){
+  // キャッシュを強制クリアして最新版を取得
+  navigator.serviceWorker.getRegistrations().then(regs=>{
+    regs.forEach(r=>r.unregister());
+  });
+  navigator.serviceWorker.register('sw.js?v=10').catch(e=>console.log('SW failed',e));
+}
+
+// INIT
+function toggleNotice(){
+  const body=$('plan-notice-body');
+  const chev=$('notice-chev');
+  const open=body.style.display!=='none';
+  body.style.display=open?'none':'block';
+  if(chev)chev.style.transform=open?'':'rotate(180deg)';
+}
+function seed321(){
+  const d='2026-03-21';
+  const hasFood=S.foods.some(f=>f.date===d);
+  const hasEx=S.exercises.some(e=>e.date===d);
+  const hasW=S.weights.some(w=>w.date===d);
+  if(!hasFood){
+    const meals=[
+      {id:Date.now()+1,date:d,meal:'昼食',emoji:'🍜',name:'蕎麦(乾麺80g)',cal:282},
+      {id:Date.now()+2,date:d,meal:'昼食',emoji:'🍳',name:'目玉焼き(卵1個)',cal:95},
+      {id:Date.now()+3,date:d,meal:'昼食',emoji:'🍳',name:'目玉焼き(卵1個)',cal:95},
+      {id:Date.now()+4,date:d,meal:'夕食',emoji:'🥬',name:'キャベツ100g',cal:23},
+      {id:Date.now()+5,date:d,meal:'夕食',emoji:'🍲',name:'中華スープ',cal:20},
+      {id:Date.now()+6,date:d,meal:'夕食',emoji:'🍚',name:'ご飯100g',cal:168},
+      {id:Date.now()+7,date:d,meal:'夕食',emoji:'🥟',name:'餃子7個',cal:280}
+    ];
+    S.foods.push(...meals);
+  }
+  if(!hasEx){
+    S.exercises.push({id:Date.now()+10,date:d,emoji:'🏃',name:'5km',cal:349,min:30});
+  }
+  if(!hasW){
+    S.weights.push({date:d,value:79.2});
+    S.weights.sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  sv();
+}
+function init(){
+  // フォームにデフォルト値を事前入力
+  if($('ob-d'))$('ob-d').value='2026-09-01';
+  if($('ob-w'))$('ob-w').value='78';
+  if($('ob-g'))$('ob-g').value='67';
+  if($('ob-h'))$('ob-h').value='175';
+  if($('ob-a'))$('ob-a').value='30';
+  if(ld()){seed321();$('ob').classList.add('hidden');rHome();}
+  setTimeout(initDash,100);loadCustomExercises();setTimeout(()=>{renderGymExercises();updateGymCalPreview();},200);
+}
+init();
+</script>
+</body>
+</html>
